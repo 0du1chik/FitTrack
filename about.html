@@ -5,24 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Інформація про онлайн-довідник вправ FitTrack, відеоінструкції з техніки виконання та часті запитання атлетів.">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/main.css">
   <title>Про проєкт — FitTrack</title>
 </head>
 <body>
 
   <header id="site-header" class="site-header">
     <div class="brand">
-      <p>FitTrack — Довідник силових вправ</p>
+      <p class="brand__title">FitTrack — Довідник силових вправ</p>
     </div>
 
     <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
-      <ul>
-        <li><a href="index.html">Каталог вправ</a></li>
-        <li><a href="about.html" aria-current="page">Про проєкт</a></li>
+      <ul class="main-nav__list">
+        <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
+        <li class="main-nav__item"><a class="main-nav__link" href="about.html" aria-current="page">Про проєкт</a></li>
+        <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" class="main-content prose-block">
 
     <section aria-labelledby="about-heading">
       <h1 id="about-heading">Про навчальний проєкт FitTrack</h1>
@@ -51,7 +53,6 @@
 
     <section aria-labelledby="video-heading">
       <h2 id="video-heading">Відеоурок: Техніка безпеки при виконанні базових вправ</h2>
-      
       <video controls width="640" height="360" preload="metadata" poster="media/squat-preview.jpg">
         <source src="media/squat-technique.webm" type="video/webm">
         <source src="media/squat-technique.mp4" type="video/mp4">
@@ -91,7 +92,8 @@
   </main>
 
   <footer id="contacts" class="site-footer">
-    <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №3. Всі права захищено.</p>
+    <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №5. Всі права захищено.</p>
+    <p><a href="admin.html">Панель адміністрування</a></p>
   </footer>
 
 </body>
