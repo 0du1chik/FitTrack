@@ -1,0 +1,587 @@
+/* Оголошення порядку каскадних шарів */
+@layer reset, base, components, utilities;
+
+/* 1. ШАР RESET: Скидання стилів браузера та базові налаштування коробки */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd {
+    margin-block-start: 0;
+  }
+
+  img,
+  picture,
+  video {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* 2. ШАР BASE: Дизайн-токени, темна тема, типографіка, таблиці, списки */
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Кольорові токени (Світла енергійна спортивна тема) */
+    --color-bg: #f6f7f9;
+    --color-surface: #ffffff;
+    --color-surface-alt: #eef1f5;
+    --color-text: #161b22;
+    --color-text-muted: #4b5563;
+    --color-accent: #d9480f;
+    --color-accent-hover: #b83b0a;
+    --color-accent-text: #ffffff;
+    --color-border: #8c959f;
+    --color-border-subtle: #d0d7de;
+    --color-focus: #0969da;
+    --color-error: #cf222e;
+
+    /* Токени бейджів складності (Варіант 8) */
+    --badge-easy-bg: #dafbe1;
+    --badge-easy-text: #116329;
+    --badge-medium-bg: #fff8c5;
+    --badge-medium-text: #7d4e00;
+    --badge-hard-bg: #ffebe9;
+    --badge-hard-text: #a40e26;
+
+    /* Токени типографіки */
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Шкала відступів */
+    --space-xs: 0.25rem;
+    --space-s: 0.5rem;
+    --space-m: 1rem;
+    --space-l: 1.75rem;
+    --space-xl: 2.5rem;
+
+    /* Радіуси та тіні */
+    --radius-s: 6px;
+    --radius-m: 12px;
+    --radius-pill: 999px;
+    --shadow-card: 0 2px 8px rgb(22 27 34 / 0.07);
+  }
+
+  /* Темна тема за системним налаштуванням */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #0d1117;
+      --color-surface: #161b22;
+      --color-surface-alt: #21262d;
+      --color-text: #f0f6fc;
+      --color-text-muted: #9ea7b3;
+      --color-accent: #ff6b35;
+      --color-accent-hover: #ff8559;
+      --color-accent-text: #0d1117;
+      --color-border: #6e7681;
+      --color-border-subtle: #30363d;
+      --color-focus: #58a6ff;
+      --color-error: #ff7b72;
+
+      --badge-easy-bg: #132e1d;
+      --badge-easy-text: #56d364;
+      --badge-medium-bg: #342608;
+      --badge-medium-text: #e3b341;
+      --badge-hard-bg: #3b1219;
+      --badge-hard-text: #ffa198;
+
+      --shadow-card: 0 4px 12px rgb(0 0 0 / 0.4);
+    }
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    margin-block-end: var(--space-s);
+    color: var(--color-text);
+  }
+
+  h1 {
+    font-size: 1.85rem;
+  }
+
+  h2 {
+    font-size: 1.45rem;
+    margin-block-start: var(--space-l);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin-block-end: var(--space-m);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--color-border-subtle);
+    margin-block: var(--space-l);
+  }
+
+  /* Оформлення таблиць */
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-m);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  caption {
+    font-weight: 700;
+    text-align: start;
+    margin-block-end: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  th,
+  td {
+    padding: var(--space-s) var(--space-m);
+    border: 1px solid var(--color-border-subtle);
+    text-align: start;
+  }
+
+  thead th {
+    background-color: var(--color-surface-alt);
+    font-weight: 700;
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: var(--color-surface-alt);
+  }
+
+  /* Вирівнювання числових даних праворуч */
+  td:has(data),
+  .table__num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Список визначень */
+  dl {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-m);
+    padding: var(--space-m);
+    margin-block: var(--space-m);
+  }
+
+  dt {
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-block-start: var(--space-s);
+  }
+
+  dt:first-child {
+    margin-block-start: 0;
+  }
+
+  dd {
+    margin-inline-start: 0;
+    padding-block-end: var(--space-s);
+    border-block-end: 1px solid var(--color-border-subtle);
+  }
+
+  dd:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  /* Блоки частих запитань <details> */
+  details {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-s);
+    padding: var(--space-m);
+    margin-block-end: var(--space-s);
+  }
+
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: "▸ ";
+    color: var(--color-accent);
+    display: inline-block;
+    margin-inline-end: var(--space-xs);
+  }
+
+  details[open] summary::before {
+    content: "▾ ";
+  }
+
+  details[open] summary {
+    margin-block-end: var(--space-s);
+    border-block-end: 1px solid var(--color-border-subtle);
+    padding-block-end: var(--space-xs);
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding: var(--space-m);
+    border-inline-start: 4px solid var(--color-accent);
+    background-color: var(--color-surface);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  }
+}
+
+/* 3. ШАР COMPONENTS: Компоненти за методологією BEM */
+@layer components {
+  /* Контейнер основного вмісту */
+  .main-content {
+    max-inline-size: 62rem;
+    margin-inline: auto;
+    padding: var(--space-l) var(--space-m);
+  }
+
+  /* Шапка сайту */
+  .site-header {
+    background-color: var(--color-surface);
+    border-block-end: 2px solid var(--color-accent);
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .brand__title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-block-end: var(--space-xs);
+  }
+
+  .brand__subtitle {
+    color: var(--color-text-muted);
+    margin-block-end: var(--space-m);
+  }
+
+  /* Навігація */
+  .main-nav__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .main-nav__item {
+    display: inline-block;
+    margin-inline-end: var(--space-s);
+  }
+
+  .main-nav__link {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .main-nav__link:hover {
+    background-color: var(--color-surface-alt);
+  }
+
+  .main-nav__link[aria-current="page"] {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+
+  /* Хлібні крихти */
+  .breadcrumbs {
+    max-inline-size: 62rem;
+    margin-inline: auto;
+    padding: var(--space-m) var(--space-m) 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumbs__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .breadcrumbs__item {
+    display: inline;
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: " / ";
+    margin-inline: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* Обмеження довжини рядка для читабельності на сторінках деталей та «Про проєкт» */
+  .prose-block p,
+  .prose-block li {
+    max-inline-size: 65ch;
+  }
+
+  /* Список і картка каталогу */
+  .exercise-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .exercise-item {
+    margin-block-end: var(--space-l);
+  }
+
+  .exercise-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-m);
+    padding: var(--space-l);
+    box-shadow: var(--shadow-card);
+  }
+
+  .exercise-card__title {
+    font-size: 1.35rem;
+    margin-block-end: var(--space-s);
+  }
+
+  .exercise-card__title a {
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .exercise-card__title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .exercise-card__media {
+    margin-block: var(--space-m);
+  }
+
+  .exercise-card__media img {
+    max-inline-size: 28rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .exercise-card__caption {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-block-start: var(--space-xs);
+  }
+
+  /* Виділене числове поле (базовий обсяг) */
+  .exercise-card__metric {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--color-accent);
+    background-color: var(--color-surface-alt);
+    padding: 0.15rem var(--space-s);
+    border-radius: var(--radius-s);
+  }
+
+  /* Бейджі категорії та 3 рівнів складності (Варіант 8) */
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .badge--category {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .badge--easy {
+    background-color: var(--badge-easy-bg);
+    color: var(--badge-easy-text);
+  }
+
+  .badge--medium {
+    background-color: var(--badge-medium-bg);
+    color: var(--badge-medium-text);
+  }
+
+  .badge--hard {
+    background-color: var(--badge-hard-bg);
+    color: var(--badge-hard-text);
+  }
+
+  /* Форми */
+  .form {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-m);
+    padding: var(--space-l);
+    max-inline-size: 40rem;
+  }
+
+  .form__fieldset {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-s);
+    padding: var(--space-m);
+    margin-block-end: var(--space-m);
+  }
+
+  .form__legend {
+    font-weight: 700;
+    padding-inline: var(--space-xs);
+    color: var(--color-accent);
+  }
+
+  .form__field-group {
+    margin-block-end: var(--space-m);
+  }
+
+  .form__label {
+    display: block;
+    font-weight: 600;
+    margin-block-end: var(--space-xs);
+  }
+
+  .form__input,
+  .form__select,
+  .form__textarea {
+    display: block;
+    inline-size: 100%;
+    padding: var(--space-s);
+    background-color: var(--color-bg);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-s);
+  }
+
+  .form__input:user-invalid,
+  .form__select:user-invalid,
+  .form__textarea:user-invalid {
+    border-color: var(--color-error);
+    border-width: 2.5px;
+  }
+
+  .form__input:user-invalid + .form__hint::before {
+    content: "⚠ Помилка формату: ";
+    font-weight: 700;
+    color: var(--color-error);
+  }
+
+  .form__hint {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-block-start: var(--space-xs);
+  }
+
+  .form__choice {
+    display: block;
+    margin-block-end: var(--space-xs);
+    cursor: pointer;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    vertical-align: middle;
+  }
+
+  /* Кнопки */
+  .button {
+    display: inline-block;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-s);
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    text-decoration: none;
+    margin-inline-end: var(--space-s);
+  }
+
+  .button--primary {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .button--primary:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-accent-text);
+  }
+
+  .button--secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border);
+  }
+
+  .button--secondary:hover {
+    background-color: var(--color-surface-alt);
+  }
+
+  /* Підвал сайту */
+  .site-footer {
+    background-color: var(--color-surface);
+    border-block-start: 1px solid var(--color-border-subtle);
+    padding: var(--space-l);
+    margin-block-start: var(--space-xl);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .site-footer address {
+    font-style: normal;
+  }
+}
+
+/*4. ШАР UTILITIES: Допоміжні класи*/
+@layer utilities {
+  .text-muted {
+    color: var(--color-text-muted);
+  }
+}
