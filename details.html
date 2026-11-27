@@ -12,8 +12,9 @@
 
   <header id="site-header" class="site-header">
     <div class="brand">
-      <p class="brand__title">FitTrack - База знань із фітнесу</p>
+      <p class="brand__title">FitTrack — Довідник силових вправ</p>
     </div>
+
     <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
       <ul class="main-nav__list">
         <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
@@ -21,6 +22,12 @@
         <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
+
+    <form action="index.html" method="get" class="site-header__search">
+      <label class="form__label" for="header-search">Пошук:</label>
+      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
+      <button class="button button--primary button--small" type="submit">Знайти</button>
+    </form>
   </header>
 
   <nav aria-label="Хлібні крихти" class="breadcrumbs">
@@ -40,7 +47,7 @@
 
       <nav aria-label="Навігація по сторінці" class="page-toc">
         <h2>На цій сторінці:</h2>
-        <ul>
+        <ul class="page-toc__list">
           <li><a href="#overview">Загальний опис</a></li>
           <li><a href="#specifications">Характеристики</a></li>
           <li><a href="#progression-table">Програма за рівнями</a></li>
@@ -48,9 +55,8 @@
         </ul>
       </nav>
 
-      <section id="overview" class="prose-block" aria-labelledby="heading-overview">
-        <h2 id="heading-overview">Загальний опис та біомеханіка</h2>
-        <figure class="exercise-card__media">
+      <div class="details-hero">
+        <figure class="exercise-card__media details-hero__media">
           <picture>
             <source type="image/avif" srcset="images/squat-800.avif">
             <source type="image/webp" srcset="images/squat-800.webp">
@@ -60,24 +66,38 @@
           </picture>
           <figcaption class="exercise-card__caption">Фіксація нижньої точки траєкторії при виконанні класичного присідання з рифленим грифом.</figcaption>
         </figure>
+
+        <section id="specifications" class="details-hero__specs" aria-labelledby="heading-specs">
+          <h2 id="heading-specs">Параметри вправи</h2>
+          <dl class="specs-list">
+            <div class="specs-list__row">
+              <dt>Категорія:</dt>
+              <dd><span class="badge badge--category">М'язи ніг</span></dd>
+            </div>
+            <div class="specs-list__row">
+              <dt>Базовий обсяг:</dt>
+              <dd><data class="exercise-card__metric" value="8">8</data> повторень</dd>
+            </div>
+            <div class="specs-list__row">
+              <dt>Складність:</dt>
+              <dd><span class="badge badge--medium">Середній (Intermediate)</span></dd>
+            </div>
+            <div class="specs-list__row">
+              <dt>Оновлено:</dt>
+              <dd><time datetime="2026-03-01">1 березня 2026 року</time></dd>
+            </div>
+            <div class="specs-list__row">
+              <dt>Статус:</dt>
+              <dd>Обов'язкова базова вправа</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <section id="overview" class="prose-block" aria-labelledby="heading-overview">
+        <h2 id="heading-overview">Загальний опис та біомеханіка</h2>
         <p>Присідання зі штангою є <strong>найважливішою базовою вправою</strong> в силових видах спорту. Під час виконання задіюються чотириголові м'язи стегна (квадрицепси), великі сідничні м'язи, а також привідні м'язи стегна.</p>
         <p><em>Правильна техніка</em> вимагає постійної напруги м'язів черевного преса та розгиначів хребта для забезпечення нейтрального положення попереку під навантаженням.</p>
-      </section>
-
-      <section id="specifications" aria-labelledby="heading-specs">
-        <h2 id="heading-specs">Параметри та специфікація вправи</h2>
-        <dl>
-          <dt>Категорія / Цільова група:</dt>
-          <dd><span class="badge badge--category">М'язи ніг (квадрицепс, сідничні)</span></dd>
-          <dt>Базовий обсяг підходу:</dt>
-          <dd><data class="exercise-card__metric" value="8">8</data> повторень</dd>
-          <dt>Оціночна складність:</dt>
-          <dd><span class="badge badge--medium">Середній (Intermediate)</span></dd>
-          <dt>Останнє оновлення регламенту:</dt>
-          <dd><time datetime="2026-03-01">1 березня 2026 року</time></dd>
-          <dt>Статус включення в базовий спліт:</dt>
-          <dd>Обов'язкова базова вправа</dd>
-        </dl>
       </section>
 
       <section id="progression-table" aria-labelledby="heading-table">
@@ -141,11 +161,13 @@
 
           <fieldset class="form__fieldset">
             <legend class="form__legend">Оцінка ефективності вправи (від 1 до 5)</legend>
-            <label class="form__choice"><input type="radio" name="rating" value="1" required> 1 (Низька)</label>
-            <label class="form__choice"><input type="radio" name="rating" value="2"> 2</label>
-            <label class="form__choice"><input type="radio" name="rating" value="3"> 3</label>
-            <label class="form__choice"><input type="radio" name="rating" value="4"> 4</label>
-            <label class="form__choice"><input type="radio" name="rating" value="5" checked> 5 (Відмінна)</label>
+            <div class="form__radio-row">
+              <label class="form__choice"><input type="radio" name="rating" value="1" required> 1 (Низька)</label>
+              <label class="form__choice"><input type="radio" name="rating" value="2"> 2</label>
+              <label class="form__choice"><input type="radio" name="rating" value="3"> 3</label>
+              <label class="form__choice"><input type="radio" name="rating" value="4"> 4</label>
+              <label class="form__choice"><input type="radio" name="rating" value="5" checked> 5 (Відмінна)</label>
+            </div>
           </fieldset>
 
           <p class="form__field-group">
@@ -173,10 +195,10 @@
             </label>
           </p>
 
-          <p>
+          <div class="form__actions">
             <button class="button button--primary" type="submit">Надіслати відгук</button>
             <button class="button button--secondary" type="reset">Очистити</button>
-          </p>
+          </div>
         </form>
       </section>
 
@@ -185,8 +207,17 @@
   </main>
 
   <footer id="contacts" class="site-footer">
-    <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №5. Мартиненко Олександр (ІН-41/1).</p>
-    <p><a href="admin.html">Панель адміністрування</a></p>
+    <section class="footer-contacts">
+      <h2>Контактна інформація</h2>
+      <address>
+        <p>Автор: Мартиненко Олександр (група ІН-41/1)</p>
+        <p>Email: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a></p>
+      </address>
+    </section>
+    <div class="site-footer__meta">
+      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №6. Всі права захищено.</p>
+      <p><a href="admin.html">Панель адміністрування</a></p>
+    </div>
   </footer>
 
 </body>

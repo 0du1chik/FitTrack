@@ -22,6 +22,12 @@
         <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
+
+    <form action="index.html" method="get" class="site-header__search">
+      <label class="form__label" for="header-search">Пошук:</label>
+      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
+      <button class="button button--primary button--small" type="submit">Знайти</button>
+    </form>
   </header>
 
   <main id="main-content" class="main-content prose-block">
@@ -34,7 +40,7 @@
     <section aria-labelledby="usage-heading">
       <h2 id="usage-heading">Як користуватися каталогом (Покрокова інструкція)</h2>
       <ol>
-        <li>Перейдіть до <a href="index.html">каталогу вправ</a> та оберіть потрібну групу м'язів за допомогою фільтрів.</li>
+        <li>Перейдіть до <a href="index.html">каталогу вправ</a> та оберіть потрібну групу м'язів за допомогою чипів фільтрації.</li>
         <li>Ознайомтеся з короткими картками базових та ізольованих рухів.</li>
         <li>Натисніть на назву вправи для переходу на сторінку детального опису та таблиці прогресії.</li>
         <li>Перегляньте навчальне відео з розбором техніки дихання та кутів у суглобах.</li>
@@ -47,7 +53,7 @@
         <li>Інтерактивний калькулятор одноповторного максимуму (1ПМ).</li>
         <li>Збереження вибраних вправ у локальне сховище браузера (LocalStorage).</li>
         <li>Динамічне фільтрування без перезавантаження сторінки засобами JavaScript.</li>
-        <li>Адаптивна темна та світла теми оформлення через CSS-змінні.</li>
+        <li>Адаптивна двовимірна сітка каталогу засобами CSS Grid.</li>
       </ul>
     </section>
 
@@ -76,7 +82,7 @@
 
       <details name="faq-group">
         <summary>Де знайти вихідний код проєкту?</summary>
-        <p>Уся розмітка розробляється в межах навчального курсу та публікується у відкритому репозиторії GitHub.</p>
+        <p>Уся розмітка та стилі розробляються в межах навчального курсу та публікуються у відкритому репозиторії GitHub.</p>
       </details>
     </section>
 
@@ -92,7 +98,9 @@
   </main>
 
   <footer id="contacts" class="site-footer">
-    <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №5. Всі права захищено.</p>
+    <div class="site-footer__meta">
+      <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №6. Всі права захищено.</p>
+    </div>
     <p><a href="admin.html">Панель адміністрування</a></p>
   </footer>
 

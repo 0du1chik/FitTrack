@@ -12,8 +12,9 @@
 
   <header id="site-header" class="site-header">
     <div class="brand">
-      <p class="brand__title">FitTrack - Панель адміністрування</p>
+      <p class="brand__title">FitTrack — Панель адміністрування</p>
     </div>
+
     <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
       <ul class="main-nav__list">
         <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
@@ -21,6 +22,12 @@
         <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
+
+    <form action="index.html" method="get" class="site-header__search">
+      <label class="form__label" for="header-search">Пошук:</label>
+      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
+      <button class="button button--primary button--small" type="submit">Знайти</button>
+    </form>
   </header>
 
   <nav aria-label="Хлібні крихти" class="breadcrumbs">
@@ -74,9 +81,11 @@
 
           <fieldset class="form__fieldset">
             <legend class="form__legend">Рівень складності:</legend>
-            <label class="form__choice"><input type="radio" name="difficulty" value="easy"> Початковий</label>
-            <label class="form__choice"><input type="radio" name="difficulty" value="medium" checked> Середній</label>
-            <label class="form__choice"><input type="radio" name="difficulty" value="hard"> Просунутий</label>
+            <div class="form__radio-row">
+              <label class="form__choice"><input type="radio" name="difficulty" value="easy"> Початковий</label>
+              <label class="form__choice"><input type="radio" name="difficulty" value="medium" checked> Середній</label>
+              <label class="form__choice"><input type="radio" name="difficulty" value="hard"> Просунутий</label>
+            </div>
           </fieldset>
 
           <p class="form__field-group">
@@ -102,11 +111,11 @@
           </p>
         </fieldset>
 
-        <p>
+        <div class="form__actions">
           <button class="button button--primary" type="submit">Зберегти зміни</button>
           <button class="button button--secondary" type="reset">Скасувати зміни</button>
           <a class="button button--secondary" href="admin.html">Скасувати та повернутися</a>
-        </p>
+        </div>
       </form>
     </section>
   </main>
@@ -115,13 +124,15 @@
     <section class="footer-contacts">
       <h2>Контактна інформація</h2>
       <address>
-        <p>Автор: Мартиненко Олександр</p>
+        <p>Автор: Мартиненко Олександр (група ІН-41/1)</p>
         <p>Email: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a></p>
         <p>Репозиторій проєкту: <a href="https://github.com/0du1chik/FitTrack" target="_blank" rel="noopener noreferrer">GitHub / FitTrack</a></p>
       </address>
     </section>
-    <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №5. Всі права захищено.</p>
-    <p><a href="admin.html">Панель адміністрування</a></p>
+    <div class="site-footer__meta">
+      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №6. Всі права захищено.</p>
+      <p><a href="admin.html">Панель адміністрування</a></p>
+    </div>
   </footer>
 
 </body>
