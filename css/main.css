@@ -1,7 +1,11 @@
-/* Оголошення порядку каскадних шарів */
+/* ==========================================================================
+   Оголошення порядку каскадних шарів
+   ========================================================================== */
 @layer reset, base, components, utilities;
 
-/* 1. ШАР RESET: Скидання стилів браузера та базові налаштування коробки */
+/* ==========================================================================
+   1. ШАР RESET: Скидання стилів браузера та базові налаштування коробки
+   ========================================================================== */
 @layer reset {
   *,
   *::before,
@@ -34,7 +38,9 @@
   }
 }
 
-/* 2. ШАР BASE: Дизайн-токени, темна тема, типографіка, таблиці, списки */
+/* ==========================================================================
+   2. ШАР BASE: Дизайн-токени, темна тема, типографіка, таблиці, списки
+   ========================================================================== */
 @layer base {
   :root {
     color-scheme: light dark;
@@ -191,7 +197,6 @@
     background-color: var(--color-surface-alt);
   }
 
-  /* Вирівнювання числових даних праворуч */
   td:has(data),
   .table__num {
     text-align: end;
@@ -211,22 +216,10 @@
     font-weight: 700;
     color: var(--color-text-muted);
     font-size: 0.9rem;
-    margin-block-start: var(--space-s);
-  }
-
-  dt:first-child {
-    margin-block-start: 0;
   }
 
   dd {
     margin-inline-start: 0;
-    padding-block-end: var(--space-s);
-    border-block-end: 1px solid var(--color-border-subtle);
-  }
-
-  dd:last-child {
-    border-block-end: 0;
-    padding-block-end: 0;
   }
 
   /* Блоки частих запитань <details> */
@@ -274,43 +267,53 @@
   }
 }
 
-/* 3. ШАР COMPONENTS: Компоненти за методологією BEM */
+/* ==========================================================================
+   3. ШАР COMPONENTS: Компоненти за методологією BEM та компонування Flexbox
+   ========================================================================== */
 @layer components {
   /* Контейнер основного вмісту */
   .main-content {
-    max-inline-size: 62rem;
+    max-inline-size: 72rem;
     margin-inline: auto;
     padding: var(--space-l) var(--space-m);
   }
 
-  /* Шапка сайту */
+  /* --- 3.1. Шапка, навігація та пошук (Flexbox) --- */
   .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m) var(--space-l);
     background-color: var(--color-surface);
     border-block-end: 2px solid var(--color-accent);
     padding: var(--space-m) var(--space-l);
   }
 
+  .brand {
+    min-inline-size: 0;
+  }
+
   .brand__title {
-    font-size: 1.6rem;
+    font-size: 1.45rem;
     font-weight: 800;
-    margin-block-end: var(--space-xs);
+    margin-block-end: 0;
+    overflow-wrap: anywhere;
   }
 
   .brand__subtitle {
     color: var(--color-text-muted);
-    margin-block-end: var(--space-m);
+    font-size: 0.9rem;
+    margin-block-end: 0;
   }
 
-  /* Навігація */
   .main-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
     list-style: none;
     padding: 0;
     margin: 0;
-  }
-
-  .main-nav__item {
-    display: inline-block;
-    margin-inline-end: var(--space-s);
   }
 
   .main-nav__link {
@@ -332,9 +335,28 @@
     font-weight: 700;
   }
 
-  /* Хлібні крихти */
+  /* Пошук у шапці, притиснутий до кінця рядка */
+  .site-header__search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+    min-inline-size: 0;
+  }
+
+  .site-header__search-input {
+    padding: var(--space-xs) var(--space-s);
+    background-color: var(--color-bg);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-s);
+    min-inline-size: 0;
+    max-inline-size: 14rem;
+  }
+
+  /* --- 3.2. Хлібні крихти (Flexbox) --- */
   .breadcrumbs {
-    max-inline-size: 62rem;
+    max-inline-size: 72rem;
     margin-inline: auto;
     padding: var(--space-m) var(--space-m) 0;
     font-size: 0.9rem;
@@ -342,38 +364,132 @@
   }
 
   .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
     list-style: none;
     padding: 0;
     margin: 0;
   }
 
   .breadcrumbs__item {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
   }
 
   .breadcrumbs__item + .breadcrumbs__item::before {
-    content: " / ";
-    margin-inline: var(--space-xs);
+    content: "/";
+    margin-inline-end: var(--space-xs);
     color: var(--color-text-muted);
   }
 
-  /* Обмеження довжини рядка для читабельності на сторінках деталей та «Про проєкт» */
+  /* Обмеження довжини рядка для читабельності */
   .prose-block p,
   .prose-block li {
     max-inline-size: 65ch;
   }
 
-  /* Список і картка каталогу */
-  .exercise-list {
-    list-style: none;
-    padding: 0;
-  }
-
-  .exercise-item {
+  /* --- 3.3. Панель фільтрів і чипи категорій (Flexbox) --- */
+  .filter-form {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-m);
+    padding: var(--space-m) var(--space-l);
     margin-block-end: var(--space-l);
   }
 
+  .filter-form__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-m) var(--space-l);
+  }
+
+  .filter-form__fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    flex: 1 1 22rem;
+    min-inline-size: 0;
+  }
+
+  .filter-form__legend {
+    font-weight: 700;
+    margin-block-end: var(--space-s);
+    color: var(--color-text);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-alt);
+    border: 1.5px solid var(--color-border);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .chip:hover {
+    border-color: var(--color-accent);
+  }
+
+  .chip__input {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+  }
+
+  .chip:has(.chip__input:checked) {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .chip:has(.chip__input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .filter-form__control {
+    flex: 0 1 15rem;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  /* --- 3.4. Перелік карток і картка каталогу (Flexbox) --- */
+  .exercise-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .exercise-item {
+    display: flex;
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+  }
+
   .exercise-card {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-m);
@@ -382,8 +498,9 @@
   }
 
   .exercise-card__title {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     margin-block-end: var(--space-s);
+    overflow-wrap: anywhere;
   }
 
   .exercise-card__title a {
@@ -396,12 +513,22 @@
     text-decoration: underline;
   }
 
+  .exercise-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-end: var(--space-s);
+  }
+
   .exercise-card__media {
-    margin-block: var(--space-m);
+    margin-block: var(--space-s) var(--space-m);
   }
 
   .exercise-card__media img {
-    max-inline-size: 28rem;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
     border-radius: var(--radius-s);
     border: 1px solid var(--color-border-subtle);
   }
@@ -412,12 +539,33 @@
     margin-block-start: var(--space-xs);
   }
 
-  /* Виділене числове поле (базовий обсяг) */
+  .exercise-card__desc {
+    margin-block-end: var(--space-m);
+  }
+
+  /* Нижня частина картки, притиснута донизу */
+  .exercise-card__footer {
+    margin-block-start: auto;
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .exercise-card__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
   .exercise-card__metric {
     display: inline-block;
     font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1rem;
     color: var(--color-accent);
     background-color: var(--color-surface-alt);
     padding: 0.15rem var(--space-s);
@@ -455,13 +603,68 @@
     color: var(--badge-hard-text);
   }
 
-  /* Форми */
+  /* --- 3.5. Сторінка деталей (Flexbox) --- */
+  .page-toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    list-style: none;
+    padding: 0;
+    margin-block-end: var(--space-m);
+  }
+
+  .details-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-l);
+    margin-block: var(--space-m);
+  }
+
+  .details-hero__media {
+    flex: 1 1 24rem;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .details-hero__specs {
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+  }
+
+  .specs-list {
+    margin: 0;
+  }
+
+  .specs-list__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-s);
+    border-block-end: 1px solid var(--color-border-subtle);
+  }
+
+  .specs-list__row:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .specs-list__row dt {
+    flex: 0 0 13rem;
+  }
+
+  .specs-list__row dd {
+    flex: 1 1 10rem;
+  }
+
+  /* --- 3.6. Форми та таблиця дій (Flexbox) --- */
   .form {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-m);
     padding: var(--space-l);
-    max-inline-size: 40rem;
+    max-inline-size: 42rem;
   }
 
   .form__fieldset {
@@ -492,6 +695,7 @@
   .form__textarea {
     display: block;
     inline-size: 100%;
+    min-inline-size: 0;
     padding: var(--space-s);
     background-color: var(--color-bg);
     border: 1.5px solid var(--color-border);
@@ -518,9 +722,17 @@
     margin-block-start: var(--space-xs);
   }
 
+  /* Група радіокнопок оцінки в рядок */
+  .form__radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+  }
+
   .form__choice {
-    display: block;
-    margin-block-end: var(--space-xs);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
     cursor: pointer;
   }
 
@@ -529,19 +741,42 @@
     accent-color: var(--color-accent);
     inline-size: 1.1rem;
     block-size: 1.1rem;
-    vertical-align: middle;
+    margin: 0;
+    flex: none;
+  }
+
+  /* Група кнопок у рядок із перенесенням */
+  .form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-end: 0;
+  }
+
+  .table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
   }
 
   /* Кнопки */
   .button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: var(--space-s) var(--space-m);
     border-radius: var(--radius-s);
     font-weight: 700;
     cursor: pointer;
     border: 1.5px solid transparent;
     text-decoration: none;
-    margin-inline-end: var(--space-s);
+  }
+
+  .button--small {
+    padding: var(--space-xs) var(--space-s);
+    font-size: 0.9rem;
   }
 
   .button--primary {
@@ -564,8 +799,13 @@
     background-color: var(--color-surface-alt);
   }
 
-  /* Підвал сайту */
+  /* --- 3.7. Підвал сайту (Flexbox) --- */
   .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-l);
     background-color: var(--color-surface);
     border-block-start: 1px solid var(--color-border-subtle);
     padding: var(--space-l);
@@ -577,9 +817,17 @@
   .site-footer address {
     font-style: normal;
   }
+
+  .site-footer__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
 }
 
-/*4. ШАР UTILITIES: Допоміжні класи*/
+/* ==========================================================================
+   4. ШАР UTILITIES: Допоміжні класи
+   ========================================================================== */
 @layer utilities {
   .text-muted {
     color: var(--color-text-muted);
