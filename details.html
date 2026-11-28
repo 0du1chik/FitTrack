@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/main.css">
   <title>Присідання зі штангою на плечах - Деталі вправи | FitTrack</title>
 </head>
-<body>
+<body class="page page--with-breadcrumbs">
 
   <header id="site-header" class="site-header">
     <div class="brand">
@@ -141,25 +141,39 @@
         <h2 id="feedback-heading">Залишити відгук про вправу</h2>
         <p class="text-muted">Поділіться власним досвідом виконання та підкажіть колегам особливості техніки.</p>
         <form action="details.html" method="get" id="exercise-feedback-form" class="form">
-          <p class="form__field-group">
-            <label class="form__label" for="user-name">Ім'я атлета:</label>
-            <input class="form__input" type="text" id="user-name" name="userName" autocomplete="name" required minlength="2" placeholder="Олександр" aria-describedby="name-hint">
-            <span class="form__hint" id="name-hint">Мінімум 2 символи.</span>
-          </p>
+          <div class="form__grid">
+            <p class="form__field-group">
+              <label class="form__label" for="user-name">Ім'я атлета:</label>
+              <input class="form__input" type="text" id="user-name" name="userName" autocomplete="name" required minlength="2" placeholder="Олександр" aria-describedby="name-hint">
+              <span class="form__hint" id="name-hint">Мінімум 2 символи.</span>
+            </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="user-email">Електронна пошта:</label>
-            <input class="form__input" type="email" id="user-email" name="userEmail" autocomplete="email" required placeholder="name@example.com" aria-describedby="email-hint">
-            <span class="form__hint" id="email-hint">Введіть коректну адресу електронної пошти.</span>
-          </p>
+            <p class="form__field-group">
+              <label class="form__label" for="user-email">Електронна пошта:</label>
+              <input class="form__input" type="email" id="user-email" name="userEmail" autocomplete="email" required placeholder="name@example.com" aria-describedby="email-hint">
+              <span class="form__hint" id="email-hint">Введіть коректну адресу електронної пошти.</span>
+            </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="user-phone">Контактний телефон (необов'язково):</label>
-            <input class="form__input" type="tel" id="user-phone" name="userPhone" autocomplete="tel" aria-describedby="phone-hint" placeholder="+380991234567">
-            <span class="form__hint" id="phone-hint">Формат: +380XXXXXXXXX</span>
-          </p>
+            <p class="form__field-group">
+              <label class="form__label" for="user-phone">Контактний телефон (необов'язково):</label>
+              <input class="form__input" type="tel" id="user-phone" name="userPhone" autocomplete="tel" aria-describedby="phone-hint" placeholder="+380991234567">
+              <span class="form__hint" id="phone-hint">Формат: +380XXXXXXXXX</span>
+            </p>
 
-          <fieldset class="form__fieldset">
+            <p class="form__field-group">
+              <label class="form__label" for="equipment-select">Рекомендоване обладнання:</label>
+              <input class="form__input" type="text" id="equipment-select" name="equipment" list="equipment-options" placeholder="Почніть вводити...">
+              <datalist id="equipment-options">
+                <option value="Олімпійська штанга"></option>
+                <option value="Силова рама"></option>
+                <option value="Атлетичний пояс"></option>
+                <option value="Магнезія"></option>
+                <option value="Штангетки"></option>
+              </datalist>
+            </p>
+          </div>
+
+          <fieldset class="form__fieldset form__fieldset--full">
             <legend class="form__legend">Оцінка ефективності вправи (від 1 до 5)</legend>
             <div class="form__radio-row">
               <label class="form__choice"><input type="radio" name="rating" value="1" required> 1 (Низька)</label>
@@ -170,25 +184,13 @@
             </div>
           </fieldset>
 
-          <p class="form__field-group">
-            <label class="form__label" for="equipment-select">Рекомендоване обладнання:</label>
-            <input class="form__input" type="text" id="equipment-select" name="equipment" list="equipment-options" placeholder="Почніть вводити...">
-            <datalist id="equipment-options">
-              <option value="Олімпійська штанга"></option>
-              <option value="Силова рама"></option>
-              <option value="Атлетичний пояс"></option>
-              <option value="Магнезія"></option>
-              <option value="Штангетки"></option>
-            </datalist>
-          </p>
-
-          <p class="form__field-group">
+          <p class="form__field-group form__field-group--full">
             <label class="form__label" for="user-comment">Ваш коментар або порада щодо виконання:</label>
             <textarea class="form__textarea" id="user-comment" name="comment" rows="4" cols="50" minlength="10" maxlength="500" placeholder="Поділіться враженнями від техніки..." aria-describedby="comment-hint"></textarea>
             <span class="form__hint" id="comment-hint">Від 10 до 500 символів.</span>
           </p>
 
-          <p class="form__field-group">
+          <p class="form__field-group form__field-group--full">
             <label class="form__choice">
               <input type="checkbox" name="agree" value="yes" required>
               Погоджуюся з правилами публікації відгуків
@@ -215,7 +217,7 @@
       </address>
     </section>
     <div class="site-footer__meta">
-      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №6. Всі права захищено.</p>
+      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №7. Всі права захищено.</p>
       <p><a href="admin.html">Панель адміністрування</a></p>
     </div>
   </footer>

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/main.css">
   <title>Адміністрування каталогу | FitTrack</title>
 </head>
-<body>
+<body class="page">
 
   <header id="site-header" class="site-header">
     <div class="brand">
@@ -136,7 +136,7 @@
         <fieldset class="form__fieldset">
           <legend class="form__legend">Параметри та специфікація</legend>
 
-          <fieldset class="form__fieldset">
+          <fieldset class="form__fieldset form__fieldset--full">
             <legend class="form__legend">Рівень складності:</legend>
             <div class="form__radio-row">
               <label class="form__choice"><input type="radio" name="difficulty" value="easy" required> Початковий</label>
@@ -155,12 +155,12 @@
             <input class="form__input" type="file" id="exercise-image" name="image" accept="image/png,image/jpeg,image/webp">
           </p>
 
-          <p class="form__field-group">
+          <p class="form__field-group form__field-group--full">
             <label class="form__label" for="exercise-desc">Опис техніки виконання:</label>
             <textarea class="form__textarea" id="exercise-desc" name="description" rows="5" cols="50" maxlength="1000" placeholder="Опишіть вихідне положення та біомеханіку руху..."></textarea>
           </p>
 
-          <p class="form__field-group">
+          <p class="form__field-group form__field-group--full">
             <label class="form__choice">
               <input type="checkbox" name="isBase" value="true" checked>
               Обов'язкова базова вправа
@@ -186,7 +186,7 @@
       </address>
     </section>
     <div class="site-footer__meta">
-      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №6. Всі права захищено.</p>
+      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №7. Всі права захищено.</p>
       <p><a href="admin.html">Панель адміністрування</a></p>
     </div>
   </footer>
