@@ -25,20 +25,30 @@
     </nav>
 
     <p id="favorites-counter" class="favorites-counter" aria-live="polite">У вибраному 0 вправ</p>
-
-    <form action="index.html" method="get" class="site-header__search">
-      <label class="form__label" for="header-search">Пошук:</label>
-      <input class="form__input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
-      <button class="button button--primary" type="submit">Знайти</button>
-    </form>
   </header>
 
   <main id="main-content" class="main-content">
 
     <section id="filters" class="section-filters" aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Параметри підбору вправ</h2>
-      <form action="#" method="get" class="filter-form">
+      <h2 id="filters-heading">Пошук, фільтрація та сортування вправ</h2>
+      <form action="index.html" method="get" class="filter-form">
         <div class="filter-form__layout">
+          <p class="filter-form__control">
+            <label class="form__label" for="filter-query">Пошук за назвою або технікою:</label>
+            <input class="form__input" type="search" id="filter-query" name="query" placeholder="Наприклад: тяга, присідання, лопатки...">
+          </p>
+
+          <p class="filter-form__control">
+            <label class="form__label" for="filter-sort">Сортувати:</label>
+            <select class="form__select" id="filter-sort" name="sort">
+              <option value="title-asc" selected>За назвою (А – Я)</option>
+              <option value="reps-asc">За обсягом: спочатку менший</option>
+              <option value="reps-desc">За обсягом: спочатку більший</option>
+              <option value="date-desc">За датою: спочатку нові</option>
+              <option value="difficulty-asc">За складністю: від початкового</option>
+            </select>
+          </p>
+
           <fieldset class="filter-form__fieldset">
             <legend class="filter-form__legend">Група м'язів (категорія):</legend>
             <div class="chips">
@@ -66,35 +76,29 @@
                 <input class="chip__input" type="radio" name="category" value="core">
                 <span>М'язи кору</span>
               </label>
+              <label class="chip">
+                <input class="chip__input" type="radio" name="category" value="cardio">
+                <span>Кардіо</span>
+              </label>
             </div>
           </fieldset>
 
-          <p class="filter-form__control">
-            <label class="form__label" for="filter-difficulty">Рівень складності:</label>
-            <select class="form__select" id="filter-difficulty" name="difficulty">
-              <option value="all" selected>Будь-який</option>
-              <option value="easy">Початковий</option>
-              <option value="medium">Середній</option>
-              <option value="hard">Просунутий</option>
-            </select>
-          </p>
-
-          <p class="filter-form__control">
-            <label class="form__label" for="filter-reps">Мін. повторень:</label>
-            <input class="form__input" type="number" id="filter-reps" name="min_reps" min="1" max="100" value="5">
-          </p>
-
           <div class="form__actions">
             <button class="button button--primary" type="submit">Застосувати</button>
-            <button class="button button--secondary" type="reset">Скинути</button>
+            <button class="button button--secondary" type="reset">Скинути фільтри</button>
           </div>
         </div>
       </form>
     </section>
 
+    <section id="stats" class="section-stats" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">Статистика відібраних вправ</h2>
+      <dl id="stats-grid" class="stats-grid"></dl>
+    </section>
+
     <section id="exercises" class="section-catalog" aria-labelledby="catalog-heading">
       <h2 id="catalog-heading">Каталог вправ</h2>
-      <p class="text-muted">Оберіть техніку з переліку для включення до тренувальної програми.</p>
+      <p id="catalog-status" class="catalog-status" aria-live="polite">Показано 13 вправ із 13</p>
 
       <noscript>
         <p class="noscript-banner">Для відображення динамічного каталогу вправ увімкніть підтримку JavaScript у налаштуваннях браузера.</p>
@@ -167,7 +171,7 @@
         Проєкт у <a href="https://github.com/0du1chik" target="_blank" rel="noopener noreferrer">профілі GitHub</a>
       </address>
     </div>
-    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №8. Всі права захищено.</small></p>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №9. Всі права захищено.</small></p>
     <p><a href="#site-header">Повернутися на початок сторінки</a></p>
   </footer>
 

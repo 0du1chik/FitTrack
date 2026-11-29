@@ -1,4 +1,5 @@
 import { buildDetailsUrl, formatDate, formatNumber } from './format.js';
+import { createHighlightedText } from './highlight.js';
 
 const DIFFICULTY_CLASSES = Object.freeze({
   easy: 'badge--easy',
@@ -6,7 +7,7 @@ const DIFFICULTY_CLASSES = Object.freeze({
   hard: 'badge--hard',
 });
 
-export function createCard(item, template) {
+export function createCard(item, template, query = '') {
   const fragment = template.content.cloneNode(true);
   const listItem = fragment.querySelector('.exercise-item');
   const card = fragment.querySelector('.exercise-card');
@@ -21,7 +22,7 @@ export function createCard(item, template) {
 
   const detailsHref = buildDetailsUrl(item.id);
   const titleLink = card.querySelector('.exercise-card__title-link');
-  titleLink.textContent = item.title;
+  titleLink.replaceChildren(...createHighlightedText(item.title, query));
   titleLink.href = detailsHref;
 
   const categoryBadge = card.querySelector('[data-field="category"]');
