@@ -16,18 +16,20 @@
       <p class="brand__subtitle">Платформа для планування тренувань, аналізу техніки та прогресу навантажень.</p>
     </div>
 
-    <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
+    <nav aria-label="Основна навігація" class="main-nav">
       <ul class="main-nav__list">
-        <li class="main-nav__item"><a class="main-nav__link" href="index.html" aria-current="page">Каталог вправ</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="about.html">Про проєкт</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
+        <li><a class="main-nav__link" href="index.html" aria-current="page">Каталог вправ</a></li>
+        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
+        <li><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
 
+    <p id="favorites-counter" class="favorites-counter" aria-live="polite">У вибраному 0 вправ</p>
+
     <form action="index.html" method="get" class="site-header__search">
       <label class="form__label" for="header-search">Пошук:</label>
-      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
-      <button class="button button--primary button--small" type="submit">Знайти</button>
+      <input class="form__input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
+      <button class="button button--primary" type="submit">Знайти</button>
     </form>
   </header>
 
@@ -41,28 +43,28 @@
             <legend class="filter-form__legend">Група м'язів (категорія):</legend>
             <div class="chips">
               <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="" checked>
-                Усі групи
+                <input class="chip__input" type="radio" name="category" value="all" checked>
+                <span>Усі групи</span>
               </label>
               <label class="chip">
                 <input class="chip__input" type="radio" name="category" value="chest">
-                Грудні
+                <span>Грудні</span>
               </label>
               <label class="chip">
                 <input class="chip__input" type="radio" name="category" value="back">
-                Спина
+                <span>Спина</span>
               </label>
               <label class="chip">
                 <input class="chip__input" type="radio" name="category" value="legs">
-                Ноги
+                <span>Ноги</span>
               </label>
               <label class="chip">
                 <input class="chip__input" type="radio" name="category" value="shoulders">
-                Плечі
+                <span>Плечі</span>
               </label>
               <label class="chip">
                 <input class="chip__input" type="radio" name="category" value="core">
-                М'язи кору
+                <span>М'язи кору</span>
               </label>
             </div>
           </fieldset>
@@ -70,7 +72,7 @@
           <p class="filter-form__control">
             <label class="form__label" for="filter-difficulty">Рівень складності:</label>
             <select class="form__select" id="filter-difficulty" name="difficulty">
-              <option value="">Будь-який</option>
+              <option value="all" selected>Будь-який</option>
               <option value="easy">Початковий</option>
               <option value="medium">Середній</option>
               <option value="hard">Просунутий</option>
@@ -78,8 +80,8 @@
           </p>
 
           <p class="filter-form__control">
-            <label class="form__label" for="sort-reps">Мін. повторень:</label>
-            <input class="form__input" type="number" id="sort-reps" name="min_reps" min="1" max="50" value="5">
+            <label class="form__label" for="filter-reps">Мін. повторень:</label>
+            <input class="form__input" type="number" id="filter-reps" name="min_reps" min="1" max="100" value="5">
           </p>
 
           <div class="form__actions">
@@ -94,260 +96,81 @@
       <h2 id="catalog-heading">Каталог вправ</h2>
       <p class="text-muted">Оберіть техніку з переліку для включення до тренувальної програми.</p>
 
-      <ul class="exercise-list">
+      <noscript>
+        <p class="noscript-banner">Для відображення динамічного каталогу вправ увімкніть підтримку JavaScript у налаштуваннях браузера.</p>
+      </noscript>
 
+      <ul class="exercise-list"></ul>
+
+      <template id="exercise-card-template">
         <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-1-title">
+          <article class="exercise-card">
             <header class="card-header">
-              <h3 id="exercise-1-title" class="exercise-card__title">
-                <a href="details.html">Присідання зі штангою на плечах</a>
+              <h3 class="exercise-card__title">
+                <a class="exercise-card__title-link" href="details.html">Назва вправи</a>
               </h3>
               <div class="exercise-card__badges">
-                <strong class="badge badge--category">Ноги</strong>
-                <span class="badge badge--medium">Середній</span>
+                <span class="badge badge--category" data-field="category">Категорія</span>
+                <span class="badge" data-field="difficulty">Складність</span>
+                <span class="badge badge--unavailable" data-field="status" hidden>Недоступно</span>
               </div>
             </header>
 
             <figure class="exercise-card__media">
-              <img src="images/squat-800.webp"
-                   srcset="images/squat-500.webp 500w, images/squat-800.webp 800w"
-                   sizes="(max-width: 500px) 500px, 800px"
-                   alt="Атлет виконує глибоке присідання зі штангою на плечах, кут у колінах 90 градусів"
-                   title="Техніка виконання класичних присідань"
-                   width="800"
-                   height="500"
-                   fetchpriority="high">
-              <figcaption class="exercise-card__caption">Класичні присідання (Back Squat)</figcaption>
+              <img class="exercise-card__image" src="images/squat-800.webp" alt="" width="400" height="300" loading="lazy">
+              <figcaption class="exercise-card__caption">Підпис зображення</figcaption>
             </figure>
 
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Ноги на ширині плечей, спина пряма з природним прогином. Опускайтеся до паралелі стегон із підлогою, тримаючи коліна на одній лінії з носками.</p>
+            <div class="exercise-card__body">
+              <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
+              <p class="exercise-card__full-desc" hidden>Повний опис техніки та біомеханіки.</p>
+            </div>
 
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="8">8</data> повт.</span>
-                <time class="text-muted" datetime="2026-09-15">15.09.2026</time>
+            <footer class="card-footer">
+              <div class="card-meta">
+                <span>Обсяг: <data class="exercise-card__metric" value="0">0</data> <span data-field="unit">повт.</span></span>
+                <time class="exercise-card__date" datetime="2026-01-01">1 січня 2026 р.</time>
               </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Присідання зі штангою">Детальніше про вправу</a>
+              <div class="exercise-card__actions">
+                <button class="button button--secondary button--small" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+                <button class="button button--secondary button--small" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+              </div>
+              <a class="button button--secondary button--small exercise-card__details-link" href="details.html">Детальніше про вправу</a>
             </footer>
           </article>
         </li>
-
-        <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-2-title">
-            <header class="card-header">
-              <h3 id="exercise-2-title" class="exercise-card__title">
-                <a href="details.html">Жим штанги лежачи</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <strong class="badge badge--category">Грудні</strong>
-                <span class="badge badge--easy">Початковий</span>
-              </div>
-            </header>
-
-            <figure class="exercise-card__media">
-              <img src="images/bench-press-800.webp"
-                   srcset="images/bench-press-500.webp 500w, images/bench-press-800.webp 800w"
-                   sizes="(max-width: 500px) 500px, 800px"
-                   alt="Атлет лежить на горизонтальній лаві та вижимає штангу вгору на прямі руки"
-                   title="Класичний жим на горизонтальній лаві"
-                   width="800"
-                   height="500"
-                   loading="lazy">
-              <figcaption class="exercise-card__caption">Жим штанги на горизонтальній лаві</figcaption>
-            </figure>
-
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Зведіть лопатки, зафіксуйте стопи на підлозі. Опускайте гриф під контролем на рівень нижньої частини грудей, після чого потужно тисніть угору.</p>
-
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="10">10</data> повт.</span>
-                <time class="text-muted" datetime="2026-09-18">18.09.2026</time>
-              </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Жим штанги лежачи">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-
-        <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-3-title">
-            <header class="card-header">
-              <h3 id="exercise-3-title" class="exercise-card__title">
-                <a href="details.html">Станова тяга</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <strong class="badge badge--category">Спина</strong>
-                <span class="badge badge--hard">Просунутий</span>
-              </div>
-            </header>
-
-            <figure class="exercise-card__media">
-              <img src="images/deadlift-1200.webp"
-                   srcset="images/deadlift-600.webp 600w, images/deadlift-1200.webp 1200w"
-                   sizes="(max-width: 600px) 600px, 1200px"
-                   alt="Спортсмен у фінальній фазі класичної станової тяги з рівною спиною"
-                   title="Класична станова тяга"
-                   width="1200"
-                   height="672"
-                   loading="lazy">
-              <figcaption class="exercise-card__caption">Класична станова тяга з помосту</figcaption>
-            </figure>
-
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Штанга торкається гомілок. Рух починається з розгинання ніг, спина зберігає нейтральне положення, штанга рухається суворо вздовж ніг.</p>
-
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="5">5</data> повт.</span>
-                <time class="text-muted" datetime="2026-09-20">20.09.2026</time>
-              </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Станова тяга">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-
-        <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-4-title">
-            <header class="card-header">
-              <h3 id="exercise-4-title" class="exercise-card__title">
-                <a href="details.html">Підтягування на перекладині</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <strong class="badge badge--category">Спина</strong>
-                <span class="badge badge--medium">Середній</span>
-              </div>
-            </header>
-
-            <figure class="exercise-card__media">
-              <img src="images/pullups-1200.webp"
-                   srcset="images/pullups-600.webp 600w, images/pullups-1200.webp 1200w"
-                   sizes="(max-width: 600px) 900px, 1200px"
-                   alt="Підтягування середнім прямим хватом, підборіддя піднято вище турніка"
-                   title="Підтягування середнім прямим хватом"
-                   width="1200"
-                   height="1194"
-                   loading="lazy">
-              <figcaption class="exercise-card__caption">Підтягування на перекладині прямим хватом</figcaption>
-            </figure>
-
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Вихідна точка — повне розгинання рук у висі. Без ривків та розгойдування тягніть груди до перекладини зусиллям найширших м'язів спини, зводячи лопатки.</p>
-
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="12">12</data> повт.</span>
-                <time class="text-muted" datetime="2026-09-01">01.09.2026</time>
-              </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Підтягування">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-
-        <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-5-title">
-            <header class="card-header">
-              <h3 id="exercise-5-title" class="exercise-card__title">
-                <a href="details.html">Армійський жим стоячи</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <strong class="badge badge--category">Плечі</strong>
-                <span class="badge badge--medium">Середній</span>
-              </div>
-            </header>
-
-            <figure class="exercise-card__media">
-              <img src="images/overhead-press-1200.webp"
-                   srcset="images/overhead-press-600.webp 600w, images/overhead-press-1200.webp 1200w"
-                   sizes="(max-width: 600px) 600px, 1200px"
-                   alt="Атлет тисне штангу з ключиць над головою стоячи"
-                   title="Вертикальний жим штанги над головою"
-                   width="1200"
-                   height="1196"
-                   loading="lazy">
-              <figcaption class="exercise-card__caption">Жим штанги стоячи (OHP)</figcaption>
-            </figure>
-
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Стопи на ширині плечей, сідниці та м'язи кору напружені. Тисніть штангу від ключиць угору по вертикальній траєкторії, фіксуючи руки над потилицею.</p>
-
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="8">8</data> повт.</span>
-                <time class="text-muted" datetime="2026-09-05">05.09.2026</time>
-              </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Армійський жим">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-
-        <li class="exercise-item">
-          <article class="exercise-card" aria-labelledby="exercise-6-title">
-            <header class="card-header">
-              <h3 id="exercise-6-title" class="exercise-card__title">
-                <a href="details.html">Планка на ліктях</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <strong class="badge badge--category">М'язи кору</strong>
-                <span class="badge badge--easy">Початковий</span>
-              </div>
-            </header>
-
-            <figure class="exercise-card__media">
-              <img src="images/plank-1200.webp"
-                   srcset="images/plank-600.webp 600w, images/plank-1200.webp 1200w"
-                   sizes="(max-width: 600px) 600px, 1200px"
-                   alt="Спортсмен у горизонтальній ізометричній планці на передпліччях із рівним корпусом"
-                   title="Статична планка на підлозі"
-                   width="1200"
-                   height="1196"
-                   loading="lazy">
-              <figcaption class="exercise-card__caption">Ізометричне утримання планки</figcaption>
-            </figure>
-
-            <p class="exercise-card__desc"><strong>Опис техніки:</strong> Лікті розташовані під плечовими суглобами. Утримуйте тіло в рівній лінії від верхівки до п'ят без прогину в попереку чи підйому таза догори.</p>
-
-            <footer class="exercise-card__footer">
-              <div class="exercise-card__meta-row">
-                <span>Обсяг: <data class="exercise-card__metric" value="60">60</data> сек.</span>
-                <time class="text-muted" datetime="2026-09-10">10.09.2026</time>
-              </div>
-              <a class="button button--secondary" href="details.html" aria-label="Читати детальний опис вправи Планка">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-
-      </ul>
+      </template>
     </section>
 
     <section id="about-author" class="section-author prose-block" aria-labelledby="author-heading">
       <h2 id="author-heading">Про автора проєкту</h2>
-      <article class="author-profile">
-        <h3>Мартиненко Олександр — Студент спеціальності «Комп'ютерні науки»</h3>
-        <p>Я поєдную вивчення сучасних інженерних технологій веброзробки із систематичними силовими тренуваннями в залі. Мій досвід показав, що чітке розуміння біомеханіки рухів так само важливе, як і правильна семантика коду.</p>
-        <p>Мета мого семестрового проєкту — створити повнофункціональний, швидкий та доступний вебсервіс, який дозволить користувачам будувати тренувальні спліти, фільтрувати базу вправ за цільовими м'язами та відстежувати робочий обсяг.</p>
-      </article>
-    </section>
+      <p><strong>Мартиненко Олександр</strong> — Студент спеціальності «Комп’ютерні науки» Сумського державного університету, який поєднує інженерний підхід із систематичними силовими тренуваннями в залі. Мій досвід показав, що більшості атлетів-початківців бракує чітких довідників, де правильна техніка пояснюється без зайвої «води», як правильна семантика коду.</p>
+      <p>Мета цього навчального проєкту — створити повнофункціональний, швидкий та доступний вебсервіс, який дозволить користувачам будувати тренувальні спліти, фільтрувати базу вправ за цільовими м’язами та відстежувати робочі обсяги.</p>
 
-    <aside id="training-tips" class="supplementary-info prose-block" aria-labelledby="tips-heading">
-      <h2 id="tips-heading">Порада для відновлення</h2>
-      <blockquote>
-        <p>«Прогресивне перевантаження працює лише за умови достатнього сну, адекватної гідратації та правильного балансу білків у щоденному раціоні.»</p>
-      </blockquote>
-      <p>Оптимальний час відпочинку між важкими підходами базових рухів: від 2 до 3 хвилин.</p>
-    </aside>
+      <aside id="training-tips" class="supplementary-info prose-block" aria-labelledby="tips-heading">
+        <h3 id="tips-heading">Порада для відновлення</h3>
+        <blockquote>
+          <p>«Прогресивне перевантаження працює лише за умови достатнього сну, адекватної гідрації та правильного балансу білків у щоденному раціоні.»</p>
+        </blockquote>
+        <p>Оптимальний час відпочинку між важкими підходами базових вправ складає від 2 до 3 хвилин.</p>
+      </aside>
+    </section>
 
   </main>
 
   <footer id="contacts" class="site-footer">
-    <section class="footer-contacts">
-      <h2>Контактна інформація</h2>
+    <div class="contact-info">
+      <h3>Контактна інформація</h3>
       <address>
-        <p>Автор: Мартиненко Олександр (група ІН-41/1)</p>
-        <p>Email: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a></p>
-        <p>Репозиторій проєкту: <a href="https://github.com/0du1chik/FitTrack" target="_blank" rel="noopener noreferrer">GitHub / FitTrack</a></p>
+        Автор: Мартиненко Олександр (група ІН-41/1)<br>
+        Електронна пошта: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a><br>
+        Проєкт у <a href="https://github.com/0du1chik" target="_blank" rel="noopener noreferrer">профілі GitHub</a>
       </address>
-    </section>
-    <div class="site-footer__meta">
-      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №7. Всі права захищено.</p>
-      <p><a href="admin.html">Панель адміністрування</a></p>
     </div>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №8. Всі права захищено.</small></p>
+    <p><a href="#site-header">Повернутися на початок сторінки</a></p>
   </footer>
 
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
