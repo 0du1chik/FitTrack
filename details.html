@@ -3,224 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Детальний аналіз техніки присідань зі штангою на плечах, аналіз задіяних м'язів та розклад навантаження за рівнями.">
+  <meta name="description" content="Детальний розбір техніки виконання вправи, задіяних груп м'язів та прогресії навантаження у довіднику FitTrack.">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/main.css">
-  <title>Присідання зі штангою на плечах - Деталі вправи | FitTrack</title>
+  <title>Деталі вправи — FitTrack</title>
 </head>
 <body class="page page--with-breadcrumbs">
 
   <header id="site-header" class="site-header">
     <div class="brand">
       <p class="brand__title">FitTrack — Довідник силових вправ</p>
+      <p class="brand__subtitle">Детальний розбір техніки та біомеханіки рухів.</p>
     </div>
-
-    <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
+    <nav aria-label="Основна навігація" class="main-nav">
       <ul class="main-nav__list">
-        <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="about.html">Про проєкт</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
+        <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
+        <li><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
-
-    <form action="index.html" method="get" class="site-header__search">
-      <label class="form__label" for="header-search">Пошук:</label>
-      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
-      <button class="button button--primary button--small" type="submit">Знайти</button>
-    </form>
   </header>
 
   <nav aria-label="Хлібні крихти" class="breadcrumbs">
     <ol class="breadcrumbs__list">
       <li class="breadcrumbs__item"><a href="index.html">Каталог вправ</a></li>
-      <li class="breadcrumbs__item">Ноги</li>
-      <li class="breadcrumbs__item" aria-current="page">Присідання зі штангою на плечах</li>
+      <li class="breadcrumbs__item" id="breadcrumb-category">Категорія</li>
+      <li class="breadcrumbs__item" id="breadcrumb-current" aria-current="page">Вправа</li>
     </ol>
   </nav>
 
   <main id="main-content" class="main-content">
-    <article class="exercise-details">
-      <header class="prose-block">
-        <h1>Присідання зі штангою на плечах (Back Squat)</h1>
-        <p>Ключова базова вправа для розвитку м'язів нижньої кінцівки та кору.</p>
-      </header>
 
-      <nav aria-label="Навігація по сторінці" class="page-toc">
-        <h2>На цій сторінці:</h2>
-        <ul class="page-toc__list">
-          <li><a href="#overview">Загальний опис</a></li>
-          <li><a href="#specifications">Характеристики</a></li>
-          <li><a href="#progression-table">Програма за рівнями</a></li>
-          <li><a href="#feedback-section">Залишити відгук</a></li>
-        </ul>
-      </nav>
+    <noscript>
+      <p class="noscript-banner">Для завантаження параметрів вправи увімкніть JavaScript у браузері.</p>
+    </noscript>
 
-      <div class="details-hero">
-        <figure class="exercise-card__media details-hero__media">
-          <picture>
-            <source type="image/avif" srcset="images/squat-800.avif">
-            <source type="image/webp" srcset="images/squat-800.webp">
-            <img src="images/squat-800.jpg"
-                 alt="Атлет у нижній точці присідання зі штангою, спина пряма, кут у колінах дорівнює 90 градусів"
-                 width="800" height="500" fetchpriority="high">
-          </picture>
-          <figcaption class="exercise-card__caption">Фіксація нижньої точки траєкторії при виконанні класичного присідання з рифленим грифом.</figcaption>
-        </figure>
+    <div id="details-container"></div>
 
-        <section id="specifications" class="details-hero__specs" aria-labelledby="heading-specs">
-          <h2 id="heading-specs">Параметри вправи</h2>
-          <dl class="specs-list">
-            <div class="specs-list__row">
-              <dt>Категорія:</dt>
-              <dd><span class="badge badge--category">М'язи ніг</span></dd>
-            </div>
-            <div class="specs-list__row">
-              <dt>Базовий обсяг:</dt>
-              <dd><data class="exercise-card__metric" value="8">8</data> повторень</dd>
-            </div>
-            <div class="specs-list__row">
-              <dt>Складність:</dt>
-              <dd><span class="badge badge--medium">Середній (Intermediate)</span></dd>
-            </div>
-            <div class="specs-list__row">
-              <dt>Оновлено:</dt>
-              <dd><time datetime="2026-03-01">1 березня 2026 року</time></dd>
-            </div>
-            <div class="specs-list__row">
-              <dt>Статус:</dt>
-              <dd>Обов'язкова базова вправа</dd>
-            </div>
-          </dl>
-        </section>
-      </div>
+    <section id="feedback" aria-labelledby="heading-feedback">
+      <h2 id="heading-feedback">Залишити відгук про техніку вправи</h2>
+      <p class="text-muted">Поділіться своїми робочими вагами або запитаннями щодо біомеханіки цієї вправи.</p>
 
-      <section id="overview" class="prose-block" aria-labelledby="heading-overview">
-        <h2 id="heading-overview">Загальний опис та біомеханіка</h2>
-        <p>Присідання зі штангою є <strong>найважливішою базовою вправою</strong> в силових видах спорту. Під час виконання задіюються чотириголові м'язи стегна (квадрицепси), великі сідничні м'язи, а також привідні м'язи стегна.</p>
-        <p><em>Правильна техніка</em> вимагає постійної напруги м'язів черевного преса та розгиначів хребта для забезпечення нейтрального положення попереку під навантаженням.</p>
-      </section>
+      <form action="#" method="post" class="form">
+        <input type="hidden" name="exercise_code" value="EX-101">
 
-      <section id="progression-table" aria-labelledby="heading-table">
-        <h2 id="heading-table">Програма навантаження за рівнями складності</h2>
-        <table>
-          <caption>Рекомендований обсяг серій та повторень залежно від підготовки спортсмена</caption>
-          <thead>
-            <tr>
-              <th scope="col">Рівень підготовки</th>
-              <th scope="col" class="table__num">Кількість підходів</th>
-              <th scope="col" class="table__num">Кількість повторень</th>
-              <th scope="col" class="table__num">Відсоток від 1ПМ</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Початковий (Beginner)</th>
-              <td class="table__num"><data value="3">3</data></td>
-              <td class="table__num"><data value="10">10 – 12</data></td>
-              <td class="table__num"><data value="60">60%</data></td>
-            </tr>
-            <tr>
-              <th scope="row">Середній (Intermediate)</th>
-              <td class="table__num"><data value="4">4</data></td>
-              <td class="table__num"><data value="8">8 – 10</data></td>
-              <td class="table__num"><data value="75">75%</data></td>
-            </tr>
-            <tr>
-              <th scope="row">Просунутий (Advanced)</th>
-              <td class="table__num"><data value="5">5</data></td>
-              <td class="table__num"><data value="5">5</data></td>
-              <td class="table__num"><data value="85">85%</data></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+        <div class="form__grid">
+          <p class="form__field-group">
+            <label class="form__label" for="user-name">Ваше ім'я <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form__input" type="text" id="user-name" name="user_name" required minlength="2" maxlength="50" placeholder="Олександр" autocomplete="name">
+            <small class="form__hint">Від 2 до 50 символів.</small>
+          </p>
 
-      <hr>
+          <p class="form__field-group">
+            <label class="form__label" for="user-email">Електронна пошта <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form__input" type="email" id="user-email" name="user_email" required placeholder="athlete@example.com" autocomplete="email">
+            <small class="form__hint">Для отримання відповіді від тренера.</small>
+          </p>
 
-      <section id="feedback-section" aria-labelledby="feedback-heading">
-        <h2 id="feedback-heading">Залишити відгук про вправу</h2>
-        <p class="text-muted">Поділіться власним досвідом виконання та підкажіть колегам особливості техніки.</p>
-        <form action="details.html" method="get" id="exercise-feedback-form" class="form">
-          <div class="form__grid">
-            <p class="form__field-group">
-              <label class="form__label" for="user-name">Ім'я атлета:</label>
-              <input class="form__input" type="text" id="user-name" name="userName" autocomplete="name" required minlength="2" placeholder="Олександр" aria-describedby="name-hint">
-              <span class="form__hint" id="name-hint">Мінімум 2 символи.</span>
-            </p>
+          <p class="form__field-group">
+            <label class="form__label" for="working-weight">Ваш робочий максимум (кг):</label>
+            <input class="form__input" type="number" id="working-weight" name="working_weight" min="5" max="400" step="2.5" placeholder="100">
+            <small class="form__hint">Крок 2.5 кг, від 5 до 400 кг.</small>
+          </p>
 
-            <p class="form__field-group">
-              <label class="form__label" for="user-email">Електронна пошта:</label>
-              <input class="form__input" type="email" id="user-email" name="userEmail" autocomplete="email" required placeholder="name@example.com" aria-describedby="email-hint">
-              <span class="form__hint" id="email-hint">Введіть коректну адресу електронної пошти.</span>
-            </p>
-
-            <p class="form__field-group">
-              <label class="form__label" for="user-phone">Контактний телефон (необов'язково):</label>
-              <input class="form__input" type="tel" id="user-phone" name="userPhone" autocomplete="tel" aria-describedby="phone-hint" placeholder="+380991234567">
-              <span class="form__hint" id="phone-hint">Формат: +380XXXXXXXXX</span>
-            </p>
-
-            <p class="form__field-group">
-              <label class="form__label" for="equipment-select">Рекомендоване обладнання:</label>
-              <input class="form__input" type="text" id="equipment-select" name="equipment" list="equipment-options" placeholder="Почніть вводити...">
-              <datalist id="equipment-options">
-                <option value="Олімпійська штанга"></option>
-                <option value="Силова рама"></option>
-                <option value="Атлетичний пояс"></option>
-                <option value="Магнезія"></option>
-                <option value="Штангетки"></option>
-              </datalist>
-            </p>
-          </div>
-
-          <fieldset class="form__fieldset form__fieldset--full">
-            <legend class="form__legend">Оцінка ефективності вправи (від 1 до 5)</legend>
-            <div class="form__radio-row">
-              <label class="form__choice"><input type="radio" name="rating" value="1" required> 1 (Низька)</label>
-              <label class="form__choice"><input type="radio" name="rating" value="2"> 2</label>
-              <label class="form__choice"><input type="radio" name="rating" value="3"> 3</label>
-              <label class="form__choice"><input type="radio" name="rating" value="4"> 4</label>
-              <label class="form__choice"><input type="radio" name="rating" value="5" checked> 5 (Відмінна)</label>
-            </div>
-          </fieldset>
-
-          <p class="form__field-group form__field-group--full">
-            <label class="form__label" for="user-comment">Ваш коментар або порада щодо виконання:</label>
-            <textarea class="form__textarea" id="user-comment" name="comment" rows="4" cols="50" minlength="10" maxlength="500" placeholder="Поділіться враженнями від техніки..." aria-describedby="comment-hint"></textarea>
-            <span class="form__hint" id="comment-hint">Від 10 до 500 символів.</span>
+          <p class="form__field-group">
+            <label class="form__label" for="user-level">Ваш рівень підготовки:</label>
+            <select class="form__select" id="user-level" name="user_level">
+              <option value="beginner">Початковий (до 6 місяців стажу)</option>
+              <option value="intermediate" selected>Середній (від 6 місяців до 2 років)</option>
+              <option value="advanced">Просунутий (понад 2 роки)</option>
+            </select>
           </p>
 
           <p class="form__field-group form__field-group--full">
-            <label class="form__choice">
-              <input type="checkbox" name="agree" value="yes" required>
-              Погоджуюся з правилами публікації відгуків
-            </label>
+            <label class="form__label" for="user-comment">Ваш коментар або запитання <span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea class="form__textarea" id="user-comment" name="user_comment" rows="4" cols="50" required maxlength="500" placeholder="Опишіть ваші відчуття під час виконання вправи..."></textarea>
           </p>
 
           <div class="form__actions">
             <button class="button button--primary" type="submit">Надіслати відгук</button>
-            <button class="button button--secondary" type="reset">Очистити</button>
+            <button class="button button--secondary" type="reset">Очистити форму</button>
           </div>
-        </form>
-      </section>
+        </div>
+      </form>
+    </section>
 
-      <p><a class="button button--secondary" href="index.html">← Повернутися до загального каталогу вправ</a></p>
-    </article>
   </main>
 
-  <footer id="contacts" class="site-footer">
-    <section class="footer-contacts">
-      <h2>Контактна інформація</h2>
-      <address>
-        <p>Автор: Мартиненко Олександр (група ІН-41/1)</p>
-        <p>Email: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a></p>
-      </address>
-    </section>
-    <div class="site-footer__meta">
-      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №7. Всі права захищено.</p>
-      <p><a href="admin.html">Панель адміністрування</a></p>
-    </div>
+  <footer class="site-footer">
+    <p><a href="index.html">← Повернутися до загального каталогу вправ</a></p>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №8.</small></p>
   </footer>
 
+  <script type="module" src="js/details-page.js"></script>
 </body>
 </html>
