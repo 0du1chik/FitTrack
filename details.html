@@ -42,51 +42,86 @@
       <h1>Деталі вправи</h1>
     </div>
 
-    <section id="feedback" aria-labelledby="heading-feedback">
-      <h2 id="heading-feedback">Залишити відгук про техніку вправи</h2>
-      <p class="text-muted">Поділіться своїми робочими вагами або запитаннями щодо біомеханіки цієї вправи.</p>
+    <section id="feedback-section" class="section-feedback" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">Залишити відгук та записатися на відпрацювання техніки</h2>
 
-      <form action="#" method="post" class="form">
-        <input type="hidden" name="exercise_code" value="EX-101">
+      <div id="feedback-error-summary" class="error-summary" tabindex="-1" hidden></div>
 
-        <div class="form__grid">
-          <p class="form__field-group">
-            <label class="form__label" for="user-name">Ваше ім'я <span class="required-mark" aria-hidden="true">*</span></label>
-            <input class="form__input" type="text" id="user-name" name="user_name" required minlength="2" maxlength="50" placeholder="Олександр" autocomplete="name">
-            <small class="form__hint">Від 2 до 50 символів.</small>
+      <form id="feedback-form" action="details.html" method="post" class="admin-form">
+        <input type="hidden" name="exerciseId">
+
+        <div class="form-grid">
+          <p class="form__group">
+            <label class="form__label" for="fb-email">Електронна пошта:</label>
+            <input class="form__input" type="email" id="fb-email" name="email" required
+                   data-required-message="Вкажіть вашу електронну пошту для зворотного зв’язку"
+                   aria-describedby="fb-email-hint fb-email-error">
+            <span id="fb-email-hint" class="form__hint">Формат: athlete@example.com</span>
+            <span id="fb-email-error" class="form__error" data-error-for="email"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="user-email">Електронна пошта <span class="required-mark" aria-hidden="true">*</span></label>
-            <input class="form__input" type="email" id="user-email" name="user_email" required placeholder="athlete@example.com" autocomplete="email">
-            <small class="form__hint">Для отримання відповіді від тренера.</small>
+          <p class="form__group">
+            <label class="form__label" for="fb-phone">Номер телефону (необов’язково):</label>
+            <input class="form__input" type="tel" id="fb-phone" name="phone" pattern="\+380\d{9}"
+                   data-pattern-message="Введіть номер у міжнародному форматі +380XXXXXXXXX (12 цифр)"
+                   aria-describedby="fb-phone-hint fb-phone-error">
+            <span id="fb-phone-hint" class="form__hint">Формат: +380501234567</span>
+            <span id="fb-phone-error" class="form__error" data-error-for="phone"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="working-weight">Ваш робочий максимум (кг):</label>
-            <input class="form__input" type="number" id="working-weight" name="working_weight" min="5" max="400" step="2.5" placeholder="100">
-            <small class="form__hint">Крок 2.5 кг, від 5 до 400 кг.</small>
+          <fieldset class="form__fieldset" data-group="rating" aria-describedby="fb-rating-error">
+            <legend class="form__legend">Оцінка корисності інструкції:</legend>
+            <div class="chips">
+              <label class="chip"><input class="chip__input" type="radio" id="rate-1" name="rating" value="1"><span>1</span></label>
+              <label class="chip"><input class="chip__input" type="radio" id="rate-2" name="rating" value="2"><span>2</span></label>
+              <label class="chip"><input class="chip__input" type="radio" id="rate-3" name="rating" value="3"><span>3</span></label>
+              <label class="chip"><input class="chip__input" type="radio" id="rate-4" name="rating" value="4"><span>4</span></label>
+              <label class="chip"><input class="chip__input" type="radio" id="rate-5" name="rating" value="5"><span>5</span></label>
+            </div>
+            <span id="fb-rating-error" class="form__error" data-error-for="rating"></span>
+          </fieldset>
+
+          <p class="form__group">
+            <label class="form__label" for="fb-date">Бажана дата тренування:</label>
+            <input class="form__input" type="date" id="fb-date" name="trainingDate" required
+                   aria-describedby="fb-date-hint fb-date-error">
+            <span id="fb-date-hint" class="form__hint">Дата має бути у майбутньому (починаючи із завтра)</span>
+            <span id="fb-date-error" class="form__error" data-error-for="trainingDate"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="user-level">Ваш рівень підготовки:</label>
-            <select class="form__select" id="user-level" name="user_level">
-              <option value="beginner">Початковий (до 6 місяців стажу)</option>
-              <option value="intermediate" selected>Середній (від 6 місяців до 2 років)</option>
-              <option value="advanced">Просунутий (понад 2 роки)</option>
-            </select>
+          <p class="form__group">
+            <label class="form__label" for="fb-time">Бажаний час тренування:</label>
+            <input class="form__input" type="time" id="fb-time" name="trainingTime" required min="08:00" max="21:00"
+                   aria-describedby="fb-time-hint fb-time-error">
+            <span id="fb-time-hint" class="form__hint">Робочі години залу: з 08:00 до 21:00</span>
+            <span id="fb-time-error" class="form__error" data-error-for="trainingTime"></span>
           </p>
 
-          <p class="form__field-group form__field-group--full">
-            <label class="form__label" for="user-comment">Ваш коментар або запитання <span class="required-mark" aria-hidden="true">*</span></label>
-            <textarea class="form__textarea" id="user-comment" name="user_comment" rows="4" cols="50" required maxlength="500" placeholder="Опишіть ваші відчуття під час виконання вправи..."></textarea>
+          <p class="form__group form__group--full">
+            <label class="form__label" for="fb-comment">Коментар або питання щодо техніки:</label>
+            <textarea class="form__textarea" id="fb-comment" name="comment" rows="3" required minlength="10" maxlength="500"
+                      aria-describedby="fb-comment-hint fb-comment-error"></textarea>
+            <span id="fb-comment-hint" class="form__hint">Щонайменше 10 символів без урахування пробілів</span>
+            <span id="fb-comment-error" class="form__error" data-error-for="comment"></span>
           </p>
 
-          <div class="form__actions">
-            <button class="button button--primary" type="submit">Надіслати відгук</button>
-            <button class="button button--secondary" type="reset">Очистити форму</button>
+          <div class="form__group form__group--full">
+            <label class="checkbox">
+              <input type="checkbox" id="fb-consent" name="consent" required
+                     data-required-message="Підтвердіть згоду на обробку персональних даних та публікацію відгуку у довіднику FitTrack"
+                     aria-describedby="fb-consent-error">
+              <span>Погоджуюся на обробку персональних даних та публікацію відгуку у довіднику FitTrack</span>
+            </label>
+            <span id="fb-consent-error" class="form__error" data-error-for="consent"></span>
           </div>
         </div>
+
+        <div class="form__actions">
+          <button class="button button--primary" type="submit">Надіслати відгук і заявку</button>
+          <button class="button button--secondary" type="reset">Очистити</button>
+        </div>
+
+        <p id="feedback-success" class="form-success" aria-live="polite" hidden></p>
       </form>
     </section>
 
