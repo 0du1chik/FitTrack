@@ -1,4 +1,3 @@
-import './checks.js';
 import { createCard } from './card.js';
 import { exercises } from './data.js';
 import { requireElement } from './dom.js';
