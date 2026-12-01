@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Панель адміністрування каталогу вправ FitTrack для додавання та керування елементами.">
+  <meta name="description" content="Панель адміністрування каталогу вправ FitTrack: додавання нових силових вправ із валідацією.">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/main.css">
   <title>Адміністрування каталогу | FitTrack</title>
@@ -12,184 +12,267 @@
 
   <header id="site-header" class="site-header">
     <div class="brand">
-      <h1 class="brand__title">FitTrack — Панель адміністрування</h1>
-      <p class="brand__subtitle"><em>Навчальна імітація панелі керування каталогом вправ.</em></p>
+      <p class="brand__title">FitTrack — Довідник силових вправ</p>
+      <p class="brand__subtitle">Платформа для планування тренувань, аналізу техніки та прогресу навантажень.</p>
     </div>
 
-    <nav id="main-nav" class="main-nav" aria-label="Основна навігація">
+    <nav aria-label="Основна навігація" class="main-nav">
       <ul class="main-nav__list">
-        <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="about.html">Про проєкт</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="admin.html" aria-current="page">Адміністрування</a></li>
+        <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
+        <li><a class="main-nav__link" href="admin.html" aria-current="page">Адміністрування</a></li>
       </ul>
     </nav>
-
-    <form action="index.html" method="get" class="site-header__search">
-      <label class="form__label" for="header-search">Пошук:</label>
-      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
-      <button class="button button--primary button--small" type="submit">Знайти</button>
-    </form>
   </header>
 
   <main id="main-content" class="main-content">
-    <section id="admin-table-section" aria-labelledby="table-heading">
-      <h2 id="table-heading">Наявні вправи в каталозі</h2>
-      <p class="text-muted">Перелік елементів навчального каталогу. У стовпці дій доступне посилання для редагування.</p>
-      <table>
-        <caption>Таблиця вправ для тренувань</caption>
-        <thead>
-          <tr>
-            <th scope="col">Артикул</th>
-            <th scope="col">Назва вправи</th>
-            <th scope="col">Категорія</th>
-            <th scope="col" class="table__num">Обсяг</th>
-            <th scope="col">Складність</th>
-            <th scope="col">Базова</th>
-            <th scope="col">Дії</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>EX-101</td>
-            <td>Присідання зі штангою на плечах</td>
-            <td>legs</td>
-            <td class="table__num"><data value="8">8</data> повт.</td>
-            <td><span class="badge badge--medium">medium</span></td>
-            <td>Так</td>
-            <td>
-              <div class="table-actions">
-                <a class="button button--secondary button--small" href="admin-edit.html?id=1" aria-label="Редагувати вправу Присідання зі штангою на плечах">Редагувати</a>
-                <a class="button button--secondary button--small" href="details.html">Переглянути</a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>EX-102</td>
-            <td>Жим штанги лежачи</td>
-            <td>chest</td>
-            <td class="table__num"><data value="10">10</data> повт.</td>
-            <td><span class="badge badge--easy">easy</span></td>
-            <td>Так</td>
-            <td>
-              <div class="table-actions">
-                <a class="button button--secondary button--small" href="admin-edit.html?id=2" aria-label="Редагувати вправу Жим штанги лежачи">Редагувати</a>
-                <a class="button button--secondary button--small" href="details.html">Переглянути</a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td>EX-103</td>
-            <td>Станова тяга</td>
-            <td>back</td>
-            <td class="table__num"><data value="5">5</data> повт.</td>
-            <td><span class="badge badge--hard">hard</span></td>
-            <td>Так</td>
-            <td>
-              <div class="table-actions">
-                <a class="button button--secondary button--small" href="admin-edit.html?id=3" aria-label="Редагувати вправу Станова тяга">Редагувати</a>
-                <a class="button button--secondary button--small" href="details.html">Переглянути</a>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+
+    <section class="section-admin-list" aria-labelledby="admin-list-heading">
+      <h1 id="admin-list-heading">Керування каталогом вправ</h1>
+      <p class="text-muted">Оберіть наявну вправу для редагування або додайте нову позицію через форму нижче.</p>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Код</th>
+              <th scope="col">Назва вправи</th>
+              <th scope="col">Категорія</th>
+              <th scope="col">Складність</th>
+              <th scope="col">Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>EX-101</td>
+              <td>Присідання зі штангою на плечах</td>
+              <td>Ноги</td>
+              <td>Середній</td>
+              <td><a class="button button--secondary button--small" href="admin-edit.html?id=ex-1">Редагувати</a></td>
+            </tr>
+            <tr>
+              <td>EX-102</td>
+              <td>Жим штанги лежачи на горизонтальній лаві</td>
+              <td>Грудні</td>
+              <td>Початковий</td>
+              <td><a class="button button--secondary button--small" href="admin-edit.html?id=ex-2">Редагувати</a></td>
+            </tr>
+            <tr>
+              <td>EX-103</td>
+              <td>Станова тяга</td>
+              <td>Спина</td>
+              <td>Просунутий</td>
+              <td><a class="button button--secondary button--small" href="admin-edit.html?id=ex-3">Редагувати</a></td>
+            </tr>
+            <tr>
+              <td>EX-107</td>
+              <td>Фронтальні присідання зі штангою на грудях у силовій рамі</td>
+              <td>Ноги</td>
+              <td>Просунутий</td>
+              <td><a class="button button--secondary button--small" href="admin-edit.html?id=ex-7">Редагувати</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <hr>
+    <section class="section-admin-form" aria-labelledby="add-exercise-heading">
+      <h2 id="add-exercise-heading">Додати нову вправу</h2>
 
-    <section id="admin-add-section" aria-labelledby="add-heading">
-      <h2 id="add-heading">Додати нову вправу</h2>
-      <form action="admin.html" method="get" id="add-exercise-form" class="form">
-        <fieldset class="form__fieldset">
-          <legend class="form__legend">Основні дані моделі</legend>
+      <div id="admin-error-summary" class="error-summary" tabindex="-1" hidden></div>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-code">Артикул / Код вправи:</label>
-            <input class="form__input" type="text" id="exercise-code" name="code" required pattern="[A-Z]{2}-\d{3}" aria-describedby="code-hint" placeholder="EX-101">
-            <span class="form__hint" id="code-hint">Формат: дві великі латинські літери, дефіс та 3 цифри (наприклад, EX-101).</span>
+      <form id="exercise-add-form" action="admin.html" method="post" class="admin-form">
+        <div class="form-grid">
+          <p class="form__group">
+            <label class="form__label" for="ex-code">Код вправи:</label>
+            <input class="form__input" type="text" id="ex-code" name="code" required maxlength="6" pattern="EX-\d{3}"
+                   data-pattern-message="Дві великі латинські літери EX, дефіс і три цифри, наприклад EX-114"
+                   aria-describedby="ex-code-hint ex-code-error">
+            <span id="ex-code-hint" class="form__hint">Формат: EX-114</span>
+            <span id="ex-code-error" class="form__error" data-error-for="code"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-title">Назва вправи:</label>
-            <input class="form__input" type="text" id="exercise-title" name="title" required minlength="3" maxlength="100" aria-describedby="title-hint">
-            <span class="form__hint" id="title-hint">Від 3 до 100 символів.</span>
+          <p class="form__group">
+            <label class="form__label" for="ex-title">Назва вправи:</label>
+            <input class="form__input" type="text" id="ex-title" name="title" required minlength="3" maxlength="90"
+                   aria-describedby="ex-title-hint ex-title-error">
+            <span id="ex-title-hint" class="form__hint">Від 3 до 90 символів; назва має бути унікальною</span>
+            <span id="ex-title-error" class="form__error" data-error-for="title"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-category">Категорія (Група м'язів):</label>
-            <select class="form__select" id="exercise-category" name="category" required>
-              <option value="">-- Оберіть категорію --</option>
+          <p class="form__group">
+            <label class="form__label" for="ex-category">Група м'язів (категорія):</label>
+            <select class="form__select" id="ex-category" name="category" required aria-describedby="ex-category-error">
+              <option value="">Оберіть категорію</option>
               <option value="chest">Грудні</option>
               <option value="back">Спина</option>
               <option value="legs">Ноги</option>
               <option value="shoulders">Плечі</option>
               <option value="core">М'язи кору</option>
+              <option value="cardio">Кардіо</option>
             </select>
+            <span id="ex-category-error" class="form__error" data-error-for="category"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-reps">Базовий обсяг підходу (повтори/секунди):</label>
-            <input class="form__input" type="number" id="exercise-reps" name="baseReps" required min="1" max="500" step="1" value="10">
-          </p>
-        </fieldset>
-
-        <fieldset class="form__fieldset">
-          <legend class="form__legend">Параметри та специфікація</legend>
-
-          <fieldset class="form__fieldset form__fieldset--full">
+          <fieldset class="form__fieldset" data-group="difficulty" aria-describedby="ex-difficulty-error">
             <legend class="form__legend">Рівень складності:</legend>
-            <div class="form__radio-row">
-              <label class="form__choice"><input type="radio" name="difficulty" value="easy" required> Початковий</label>
-              <label class="form__choice"><input type="radio" name="difficulty" value="medium"> Середній</label>
-              <label class="form__choice"><input type="radio" name="difficulty" value="hard"> Просунутий</label>
+            <div class="chips">
+              <label class="chip">
+                <input class="chip__input" type="radio" id="diff-easy" name="difficulty" value="easy">
+                <span>Початковий</span>
+              </label>
+              <label class="chip">
+                <input class="chip__input" type="radio" id="diff-medium" name="difficulty" value="medium">
+                <span>Середній</span>
+              </label>
+              <label class="chip">
+                <input class="chip__input" type="radio" id="diff-hard" name="difficulty" value="hard">
+                <span>Просунутий</span>
+              </label>
             </div>
+            <span id="ex-difficulty-error" class="form__error" data-error-for="difficulty"></span>
           </fieldset>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-date">Дата оновлення техніки:</label>
-            <input class="form__input" type="date" id="exercise-date" name="updatedAt" required min="2020-01-01" max="2026-12-31" value="2026-10-31">
+          <p class="form__group">
+            <label class="form__label" for="ex-reps">Базовий обсяг (повторень / секунд):</label>
+            <input class="form__input" type="number" id="ex-reps" name="baseReps" required min="1" max="100" step="1"
+                   aria-describedby="ex-reps-hint ex-reps-error">
+            <span id="ex-reps-hint" class="form__hint">Ціле число від 1 до 100</span>
+            <span id="ex-reps-error" class="form__error" data-error-for="baseReps"></span>
           </p>
 
-          <p class="form__field-group">
-            <label class="form__label" for="exercise-image">Файл зображення:</label>
-            <input class="form__input" type="file" id="exercise-image" name="image" accept="image/png,image/jpeg,image/webp">
+          <p class="form__group">
+            <label class="form__label" for="ex-unit">Одиниця виміру:</label>
+            <select class="form__select" id="ex-unit" name="unit" required aria-describedby="ex-unit-error">
+              <option value="повт." selected>Повторення (повт.)</option>
+              <option value="сек.">Секунди (сек.)</option>
+            </select>
+            <span id="ex-unit-error" class="form__error" data-error-for="unit"></span>
           </p>
 
-          <p class="form__field-group form__field-group--full">
-            <label class="form__label" for="exercise-desc">Опис техніки виконання:</label>
-            <textarea class="form__textarea" id="exercise-desc" name="description" rows="5" cols="50" maxlength="1000" placeholder="Опишіть вихідне положення та біомеханіку руху..."></textarea>
+          <p class="form__group">
+            <label class="form__label" for="ex-updated">Дата оновлення:</label>
+            <input class="form__input" type="date" id="ex-updated" name="updatedAt" required min="2024-01-01"
+                   aria-describedby="ex-updated-hint ex-updated-error">
+            <span id="ex-updated-hint" class="form__hint">Не пізніше поточної дати</span>
+            <span id="ex-updated-error" class="form__error" data-error-for="updatedAt"></span>
           </p>
 
-          <p class="form__field-group form__field-group--full">
-            <label class="form__choice">
-              <input type="checkbox" name="isBase" value="true" checked>
-              Обов'язкова базова вправа
+          <p class="form__group">
+            <label class="form__label" for="ex-image">Шлях до зображення:</label>
+            <input class="form__input" type="text" id="ex-image" name="image" required
+                   pattern="images/[a-zA-Z0-9._-]+\.(webp|jpg|jpeg|png|avif)"
+                   data-pattern-message="Вкажіть шлях у папці images/, наприклад images/squat-800.webp"
+                   aria-describedby="ex-image-hint ex-image-error">
+            <span id="ex-image-hint" class="form__hint">Наприклад: images/squat-800.webp</span>
+            <span id="ex-image-error" class="form__error" data-error-for="image"></span>
+          </p>
+
+          <p class="form__group">
+            <label class="form__label" for="ex-alt">Альтернативний текст зображення (alt):</label>
+            <input class="form__input" type="text" id="ex-alt" name="imageAlt" required minlength="5" maxlength="160"
+                   aria-describedby="ex-alt-error">
+            <span id="ex-alt-error" class="form__error" data-error-for="imageAlt"></span>
+          </p>
+
+          <p class="form__group">
+            <label class="form__label" for="ex-caption">Підпис під ілюстрацією (необов'язково):</label>
+            <input class="form__input" type="text" id="ex-caption" name="imageCaption" maxlength="100"
+                   aria-describedby="ex-caption-error">
+            <span id="ex-caption-error" class="form__error" data-error-for="imageCaption"></span>
+          </p>
+
+          <p class="form__group form__group--full">
+            <label class="form__label" for="ex-short-desc">Короткий опис техніки:</label>
+            <textarea class="form__textarea" id="ex-short-desc" name="shortDesc" rows="2" required minlength="15" maxlength="220"
+                      aria-describedby="ex-short-desc-hint ex-short-desc-error"></textarea>
+            <span id="ex-short-desc-hint" class="form__hint">Щонайменше 15 символів</span>
+            <span id="ex-short-desc-error" class="form__error" data-error-for="shortDesc"></span>
+          </p>
+
+          <p class="form__group form__group--full">
+            <label class="form__label" for="ex-description">Розгорнутий опис біомеханіки:</label>
+            <textarea class="form__textarea" id="ex-description" name="description" rows="4" maxlength="1500"
+                      aria-describedby="ex-description-hint ex-description-error"></textarea>
+            <span id="ex-description-hint" class="form__hint">Обов’язковий (понад 50 символів), якщо обрано рівень складності «Просунутий»</span>
+            <span id="ex-description-error" class="form__error" data-error-for="description"></span>
+          </p>
+
+          <div class="form__group form__group--full">
+            <label class="checkbox">
+              <input type="checkbox" name="isAvailable" checked>
+              <span>Вправа доступна для виконання в залі</span>
             </label>
-          </p>
-        </fieldset>
+            <label class="checkbox">
+              <input type="checkbox" name="isBase">
+              <span>Базова багатосуглобова вправа</span>
+            </label>
+          </div>
+        </div>
 
         <div class="form__actions">
-          <button class="button button--primary" type="submit">Додати вправу</button>
+          <button class="button button--primary" type="submit">Зберегти та сформувати попередній перегляд</button>
           <button class="button button--secondary" type="reset">Очистити форму</button>
         </div>
       </form>
     </section>
+
+    <section id="preview-section" class="preview-section" aria-labelledby="preview-heading" hidden>
+      <h2 id="preview-heading">Попередній перегляд створеної вправи</h2>
+      <div class="preview-layout">
+        <div>
+          <h3>Картка у каталозі</h3>
+          <ul id="preview-card-list" class="preview-card-list"></ul>
+        </div>
+        <div>
+          <h3>Об’єкт моделі у форматі JSON</h3>
+          <pre id="preview-json" class="preview-json"></pre>
+        </div>
+      </div>
+
+      <template id="exercise-card-template">
+        <li class="exercise-item">
+          <article class="exercise-card">
+            <header class="card-header">
+              <h3 class="exercise-card__title">
+                <a class="exercise-card__title-link" href="details.html">Назва вправи</a>
+              </h3>
+              <div class="exercise-card__badges">
+                <span class="badge badge--category" data-field="category">Категорія</span>
+                <span class="badge" data-field="difficulty">Складність</span>
+                <span class="badge badge--unavailable" data-field="status" hidden>Недоступно</span>
+              </div>
+            </header>
+            <figure class="exercise-card__media">
+              <img class="exercise-card__image" src="images/squat-800.webp" alt="" width="400" height="300" loading="lazy">
+              <figcaption class="exercise-card__caption">Підпис зображення</figcaption>
+            </figure>
+            <div class="exercise-card__body">
+              <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
+              <p class="exercise-card__full-desc" hidden>Повний опис техніки та біомеханіки.</p>
+            </div>
+            <footer class="card-footer">
+              <div class="card-meta">
+                <span>Обсяг: <data class="exercise-card__metric" value="0">0</data> <span data-field="unit">повт.</span></span>
+                <time class="exercise-card__date" datetime="2026-01-01">1 січня 2026 р.</time>
+              </div>
+              <div class="exercise-card__actions">
+                <button class="button button--secondary button--small" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+                <button class="button button--secondary button--small" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+              </div>
+              <a class="button button--secondary button--small exercise-card__details-link" href="details.html">Детальніше про вправу</a>
+            </footer>
+          </article>
+        </li>
+      </template>
+    </section>
+
   </main>
 
   <footer id="contacts" class="site-footer">
-    <section class="footer-contacts">
-      <h2>Контактна інформація</h2>
-      <address>
-        <p>Автор: Мартиненко Олександр (група ІН-41/1)</p>
-        <p>Email: <a href="mailto:oleksandr.martynenko@student.sumdu.edu.ua">oleksandr.martynenko@student.sumdu.edu.ua</a></p>
-        <p>Репозиторій проєкту: <a href="https://github.com/0du1chik/FitTrack" target="_blank" rel="noopener noreferrer">GitHub / FitTrack</a></p>
-      </address>
-    </section>
-    <div class="site-footer__meta">
-      <p class="copyright">&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №7. Всі права захищено.</p>
-      <p><a href="admin.html">Панель адміністрування</a></p>
-    </div>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №10. Всі права захищено.</small></p>
   </footer>
 
+  <script type="module" src="js/admin-page.js"></script>
 </body>
 </html>
