@@ -72,6 +72,6 @@ export const EXERCISE_FORMS = Object.freeze({
     one: 'вправа',
     few: 'вправи',
     many: 'вправ',
-    other: 'вправ',
+    other: 'вправи',
 });
 //# sourceMappingURL=format.js.map

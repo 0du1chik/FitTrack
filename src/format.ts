@@ -89,5 +89,5 @@ export const EXERCISE_FORMS: PluralForms = Object.freeze({
   one: 'вправа',
   few: 'вправи',
   many: 'вправ',
-  other: 'вправ',
+  other: 'вправи',
 });
