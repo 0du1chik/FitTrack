@@ -1,7 +1,7 @@
 import { normalize } from './collection.js';
 export function validateMinTrimmedLength(minLength, label = 'Значення') {
     return (value) => {
-        const trimmed = String(value ?? '').trim();
+        const trimmed = value.trim();
         return trimmed.length < minLength
             ? `${label} має містити щонайменше ${minLength} символів без урахування пробілів`
             : '';
@@ -25,7 +25,9 @@ export function validateInFuture(value, context) {
     if (value === '') {
         return '';
     }
-    return value <= context.today ? 'Оберіть дату тренування у майбутньому (починаючи із завтра)' : '';
+    return value <= context.today
+        ? 'Оберіть дату тренування у майбутньому (починаючи із завтра)'
+        : '';
 }
 export function validateWorkingHours(value) {
     if (value === '') {
@@ -40,7 +42,7 @@ export function validateAdvancedDescription(value, context) {
     if (difficulty !== 'hard') {
         return '';
     }
-    const trimmed = String(value ?? '').trim();
+    const trimmed = value.trim();
     if (trimmed.length <= 50) {
         return 'Для рівня «Просунутий» обов’язково вкажіть розгорнутий опис техніки понад 50 символів';
     }
@@ -49,16 +51,16 @@ export function validateAdvancedDescription(value, context) {
 export function validateGroupSelected(selectedValues, message = 'Оберіть хоча б один варіант') {
     return selectedValues.length === 0 ? message : '';
 }
-export const EXERCISE_RULES = Object.freeze({
+export const EXERCISE_RULES = {
     title: [validateMinTrimmedLength(3, 'Назва вправи'), validateTitleUnique],
     imageAlt: [validateMinTrimmedLength(5, 'Альтернативний текст')],
     shortDesc: [validateMinTrimmedLength(15, 'Короткий опис техніки')],
     description: [validateAdvancedDescription],
     updatedAt: [validateNotInFuture],
-});
-export const FEEDBACK_RULES = Object.freeze({
+};
+export const FEEDBACK_RULES = {
     trainingDate: [validateInFuture],
     trainingTime: [validateWorkingHours],
     comment: [validateMinTrimmedLength(10, 'Текст коментаря')],
-});
+};
 //# sourceMappingURL=validators.js.map
