@@ -1,107 +1,171 @@
-const collator = new Intl.Collator('uk-UA');
+import type { Exercise, MuscleGroup } from './types/exercise.js';
+import type { FilterState, SortKey } from './types/filter-state.js';
 
-const DIFFICULTY_ORDER = Object.freeze({
-  easy: 1,
-  medium: 2,
-  hard: 3,
-});
+export type Comparator<T> = (a: T, b: T) => number;
 
-export function normalize(text) {
-  return String(text).trim().toLocaleLowerCase('uk-UA');
+export interface CatalogStats {
+  total: number;
+  availableCount: number;
+  baseCount: number;
+  averageReps: number | null;
+  minReps: number | null;
+  maxReps: number | null;
 }
 
-export function matchesQuery(item, normalizedQuery) {
+export type LookupResult =
+  | { status: 'found'; item: Exercise }
+  | { status: 'not-found'; id: string | null };
+
+const collator = new Intl.Collator('uk-UA', { sensitivity: 'base' });
+
+export function normalize(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function matchesQuery(item: Exercise, normalizedQuery: string): boolean {
   if (normalizedQuery === '') {
     return true;
   }
   return (
     normalize(item.title).includes(normalizedQuery) ||
     normalize(item.shortDesc).includes(normalizedQuery) ||
-    normalize(item.description).includes(normalizedQuery)
+    normalize(item.code).includes(normalizedQuery)
   );
 }
 
-export function filterByQuery(items, query) {
-  const normalizedQuery = normalize(query);
-  if (normalizedQuery === '') {
-    return [...items];
+export function filterByQuery(
+  items: readonly Exercise[],
+  query: string,
+): readonly Exercise[] {
+  const needle = normalize(query);
+  if (needle === '') {
+    return items;
   }
-  return items.filter((item) => matchesQuery(item, normalizedQuery));
+  return items.filter((item) => matchesQuery(item, needle));
 }
 
-export function filterByCategory(items, category) {
-  if (category === 'all' || category === '') {
-    return [...items];
+export function filterByCategory(
+  items: readonly Exercise[],
+  category: MuscleGroup | 'all',
+): readonly Exercise[] {
+  if (category === 'all') {
+    return items;
   }
   return items.filter((item) => item.category === category);
 }
 
-export function compareByTitle(a, b) {
+export function compareByTitleAsc(a: Exercise, b: Exercise): number {
   return collator.compare(a.title, b.title);
 }
 
-export function compareByRepsAsc(a, b) {
-  return a.baseReps - b.baseReps;
+export function compareByRepsAsc(a: Exercise, b: Exercise): number {
+  return a.baseReps - b.baseReps || collator.compare(a.title, b.title);
 }
 
-export function compareByDateDesc(a, b) {
-  return b.updatedAt.localeCompare(a.updatedAt);
+export function compareByDateDesc(a: Exercise, b: Exercise): number {
+  return b.updatedAt.localeCompare(a.updatedAt) || collator.compare(a.title, b.title);
 }
 
-export function compareByDifficultyAsc(a, b) {
-  return (DIFFICULTY_ORDER[a.difficulty] ?? 0) - (DIFFICULTY_ORDER[b.difficulty] ?? 0);
-}
-
-const COMPARATORS = Object.freeze({
-  'title-asc': compareByTitle,
+const COMPARATORS = {
+  'title-asc': compareByTitleAsc,
+  'title-desc': (a, b) => compareByTitleAsc(b, a),
   'reps-asc': compareByRepsAsc,
   'reps-desc': (a, b) => compareByRepsAsc(b, a),
   'date-desc': compareByDateDesc,
-  'difficulty-asc': compareByDifficultyAsc,
-});
+} satisfies Record<SortKey, Comparator<Exercise>>;
 
-export function getComparator(sortKey) {
-  return COMPARATORS[sortKey] ?? compareByTitle;
+export function getComparator(sortKey: SortKey): Comparator<Exercise> {
+  return COMPARATORS[sortKey];
 }
 
-export function applyFilters(items, state) {
-  const byQuery = filterByQuery(items, state.query);
-  const byCategory = filterByCategory(byQuery, state.category);
-  return byCategory.toSorted(getComparator(state.sort));
+export function applyFilters(
+  items: readonly Exercise[],
+  state: FilterState,
+): readonly Exercise[] {
+  const byCategory = filterByCategory(items, state.category);
+  const byQuery = filterByQuery(byCategory, state.query);
+  return byQuery.toSorted(getComparator(state.sort));
 }
 
-export function calculateStats(items) {
-  const initial = {
-    count: 0,
-    totalReps: 0,
-    minReps: Infinity,
-    maxReps: -Infinity,
-    availableCount: 0,
-  };
+export function calculateStats(items: readonly Exercise[]): CatalogStats {
+  const total = items.length;
+  if (total === 0) {
+    return {
+      total: 0,
+      availableCount: 0,
+      baseCount: 0,
+      averageReps: null,
+      minReps: null,
+      maxReps: null,
+    };
+  }
 
-  const acc = items.reduce(
-    (result, item) => ({
-      count: result.count + 1,
-      totalReps: result.totalReps + item.baseReps,
-      minReps: Math.min(result.minReps, item.baseReps),
-      maxReps: Math.max(result.maxReps, item.baseReps),
-      availableCount: result.availableCount + (item.isAvailable ? 1 : 0),
-    }),
-    initial,
-  );
+  let availableCount = 0;
+  let baseCount = 0;
+  let repsSum = 0;
+  let minReps = Infinity;
+  let maxReps = -Infinity;
+
+  for (const item of items) {
+    if (item.isAvailable) {
+      availableCount += 1;
+    }
+    if (item.isBase) {
+      baseCount += 1;
+    }
+    repsSum += item.baseReps;
+    if (item.baseReps < minReps) {
+      minReps = item.baseReps;
+    }
+    if (item.baseReps > maxReps) {
+      maxReps = item.baseReps;
+    }
+  }
 
   return {
-    count: acc.count,
-    averageReps: acc.count === 0 ? null : acc.totalReps / acc.count,
-    minReps: acc.count === 0 ? null : acc.minReps,
-    maxReps: acc.count === 0 ? null : acc.maxReps,
-    availableCount: acc.availableCount,
+    total,
+    availableCount,
+    baseCount,
+    averageReps: Math.round((repsSum / total) * 10) / 10,
+    minReps,
+    maxReps,
   };
 }
 
-export function countByCategory(items) {
-  return items.reduce((acc, item) => {
-    acc[item.category] = (acc[item.category] ?? 0) + 1;
-    return acc;
-  }, {});
+function createEmptyCounts(): Record<MuscleGroup, number> {
+  return {
+    chest: 0,
+    back: 0,
+    legs: 0,
+    shoulders: 0,
+    core: 0,
+    cardio: 0,
+  };
+}
+
+export function countByCategory(
+  items: readonly Exercise[],
+): Record<MuscleGroup, number> {
+  const counts = createEmptyCounts();
+  for (const item of items) {
+    counts[item.category] += 1;
+  }
+  return counts;
+}
+
+export function findById<T extends { readonly id: string }>(
+  items: readonly T[],
+  id: string,
+): T | undefined {
+  return items.find((item) => item.id === id);
+}
+
+export function lookupItem(
+  items: readonly Exercise[],
+  id: string | null,
+): LookupResult {
+  const item = id === null ? undefined : findById(items, id);
+  return item === undefined
+    ? { status: 'not-found', id }
+    : { status: 'found', item };
 }

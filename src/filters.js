@@ -1,8 +1,6 @@
-export const DEFAULT_STATE = Object.freeze({
-  query: '',
-  category: 'all',
-  sort: 'title-asc',
-});
+import { DEFAULT_STATE } from './types/filter-state.js';
+
+export { DEFAULT_STATE };
 
 const ALLOWED_CATEGORIES = new Set(['all', 'chest', 'back', 'legs', 'shoulders', 'core', 'cardio']);
 const ALLOWED_SORTS = new Set(['title-asc', 'reps-asc', 'reps-desc', 'date-desc', 'difficulty-asc']);

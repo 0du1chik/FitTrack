@@ -1,3 +1,4 @@
+import { lookupItem } from './collection.js';
 import { exercises } from './data.js';
 import { renderExerciseDetails, renderNotFound } from './details.js';
 import { requireElement } from './dom.js';
@@ -7,16 +8,15 @@ const breadcrumbCategory = document.querySelector('#breadcrumb-category');
 const breadcrumbCurrent = document.querySelector('#breadcrumb-current');
 const feedbackSection = document.querySelector('#feedback-section');
 const params = new URLSearchParams(window.location.search);
-const exerciseId = params.get('id');
-const exercise = exercises.find((item) => item.id === exerciseId);
-if (exercise === undefined) {
+const lookup = lookupItem(exercises, params.get('id'));
+if (lookup.status === 'not-found') {
     renderNotFound(detailsContainer, breadcrumbCurrent);
     if (feedbackSection !== null) {
         feedbackSection.hidden = true;
     }
 }
 else {
-    renderExerciseDetails(exercise, detailsContainer, breadcrumbCategory, breadcrumbCurrent);
-    initFeedbackForm(exercise.id);
+    renderExerciseDetails(lookup.item, detailsContainer, breadcrumbCategory, breadcrumbCurrent);
+    initFeedbackForm(lookup.item.id);
 }
 //# sourceMappingURL=details-page.js.map
