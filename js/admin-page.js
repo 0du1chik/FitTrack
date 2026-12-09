@@ -2,15 +2,17 @@ import { createCard } from './card.js';
 import { exercises } from './data.js';
 import { requireElement } from './dom.js';
 import { formDataToItem } from './form-data.js';
-import { clearFieldError, isFieldErrorVisible, renderErrorSummary, showFieldError, validateField, validateForm, validateRadioGroup, } from './form-validation.js';
+import { getFields, isFormField } from './form-fields.js';
+import { clearFieldError, createRuleMap, isFieldErrorVisible, renderErrorSummary, showFieldError, validateField, validateForm, validateRadioGroup, } from './form-validation.js';
 import { EXERCISE_RULES } from './validators.js';
-const form = requireElement('#exercise-add-form');
-const errorSummary = requireElement('#admin-error-summary');
-const previewSection = requireElement('#preview-section');
-const previewCardList = requireElement('#preview-card-list');
-const previewJson = requireElement('#preview-json');
-const cardTemplate = requireElement('#exercise-card-template');
+const form = requireElement('#exercise-add-form', HTMLFormElement);
+const errorSummary = requireElement('#admin-error-summary', HTMLElement);
+const previewSection = requireElement('#preview-section', HTMLElement);
+const previewCardList = requireElement('#preview-card-list', HTMLUListElement);
+const previewJson = requireElement('#preview-json', HTMLElement);
+const cardTemplate = requireElement('#exercise-card-template', HTMLTemplateElement);
 form.noValidate = true;
+const ruleMap = createRuleMap(EXERCISE_RULES);
 const RADIO_GROUPS = [
     { name: 'difficulty', label: 'Рівень складності', message: 'Оберіть рівень складності вправи' },
 ];
@@ -21,19 +23,37 @@ function getContext() {
         currentId: null,
         today: new Date().toISOString().slice(0, 10),
         values: {
-            difficulty: checkedDifficulty ? checkedDifficulty.value : '',
+            difficulty: checkedDifficulty instanceof HTMLInputElement ? checkedDifficulty.value : '',
         },
     };
+}
+function updateDifficultyRequirements() {
+    const checkedDifficulty = form.querySelector('input[name="difficulty"]:checked');
+    const isHard = checkedDifficulty instanceof HTMLInputElement && checkedDifficulty.value === 'hard';
+    const descField = form.elements.namedItem('description');
+    if (descField instanceof HTMLTextAreaElement) {
+        descField.required = isHard;
+        const hintEl = form.querySelector('[data-hint-for="description"]');
+        if (hintEl instanceof HTMLElement) {
+            hintEl.textContent = isHard
+                ? 'Обов’язково для рівня «Просунутий»: опишіть біомеханіку руху (понад 50 символів).'
+                : 'Необов’язково для початкового та середнього рівнів.';
+        }
+    }
 }
 function checkSingleField(field) {
     if (!field.name || field.type === 'hidden') {
         return;
     }
-    if (field.type === 'radio' && field.name === 'difficulty') {
-        validateRadioGroup(form, 'difficulty', RADIO_GROUPS[0].message);
+    if (field instanceof HTMLInputElement && field.type === 'radio' && field.name === 'difficulty') {
+        const group = RADIO_GROUPS[0];
+        if (group !== undefined) {
+            validateRadioGroup(form, 'difficulty', group.message);
+        }
+        updateDifficultyRequirements();
         const descField = form.elements.namedItem('description');
-        if (descField !== null && isFieldErrorVisible(descField)) {
-            const descMsg = validateField(descField, EXERCISE_RULES, getContext());
+        if (descField instanceof Element && isFormField(descField) && isFieldErrorVisible(descField)) {
+            const descMsg = validateField(descField, ruleMap, getContext());
             if (descMsg === '') {
                 clearFieldError(form, descField);
             }
@@ -43,7 +63,7 @@ function checkSingleField(field) {
         }
         return;
     }
-    const message = validateField(field, EXERCISE_RULES, getContext());
+    const message = validateField(field, ruleMap, getContext());
     if (message === '') {
         clearFieldError(form, field);
     }
@@ -52,47 +72,54 @@ function checkSingleField(field) {
     }
 }
 form.addEventListener('focusout', (event) => {
-    const field = event.target;
-    if (field instanceof HTMLElement && 'name' in field && field.type !== 'radio') {
-        checkSingleField(field);
+    const target = event.target;
+    if (target instanceof Element && isFormField(target) && target.type !== 'radio') {
+        checkSingleField(target);
     }
 });
 form.addEventListener('input', (event) => {
-    const field = event.target;
-    if (field instanceof HTMLElement && 'name' in field && isFieldErrorVisible(field)) {
-        checkSingleField(field);
+    const target = event.target;
+    if (target instanceof Element && isFormField(target) && isFieldErrorVisible(target)) {
+        checkSingleField(target);
     }
 });
 form.addEventListener('change', (event) => {
-    const field = event.target;
-    if (field instanceof HTMLInputElement &&
-        (field.type === 'radio' || field.type === 'checkbox')) {
-        checkSingleField(field);
+    const target = event.target;
+    if (target instanceof HTMLInputElement &&
+        (target.type === 'radio' || target.type === 'checkbox')) {
+        checkSingleField(target);
     }
-    else if (field instanceof HTMLSelectElement) {
-        checkSingleField(field);
+    else if (target instanceof HTMLSelectElement) {
+        checkSingleField(target);
     }
 });
 form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const errors = validateForm(form, EXERCISE_RULES, getContext(), RADIO_GROUPS);
+    const errors = validateForm(form, ruleMap, getContext(), RADIO_GROUPS);
     renderErrorSummary(errorSummary, errors);
     if (errors.length > 0) {
         return;
     }
-    const newItem = formDataToItem(new FormData(form));
-    const cardElement = createCard(newItem, cardTemplate);
+    const parsed = formDataToItem(new FormData(form));
+    if (!parsed.ok) {
+        const invalidField = form.elements.namedItem(parsed.field);
+        if (invalidField instanceof Element && isFormField(invalidField)) {
+            showFieldError(form, invalidField, 'Перевірте коректність значення поля');
+        }
+        return;
+    }
+    const cardElement = createCard(parsed.item, cardTemplate);
     previewCardList.replaceChildren(cardElement);
-    previewJson.textContent = JSON.stringify(newItem, null, 2);
+    previewJson.textContent = JSON.stringify(parsed.item, null, 2);
     previewSection.hidden = false;
     previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 form.addEventListener('reset', () => {
     errorSummary.hidden = true;
     errorSummary.replaceChildren();
-    for (const el of form.elements) {
-        if (el.name) {
-            clearFieldError(form, el);
+    for (const field of getFields(form)) {
+        if (field.name) {
+            clearFieldError(form, field);
         }
     }
     const fieldset = form.querySelector('[data-group="difficulty"]');
@@ -103,5 +130,7 @@ form.addEventListener('reset', () => {
     if (diffError !== null) {
         diffError.textContent = '';
     }
+    updateDifficultyRequirements();
 });
+updateDifficultyRequirements();
 //# sourceMappingURL=admin-page.js.map

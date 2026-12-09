@@ -1,17 +1,24 @@
 import { formDataToFeedback } from './form-data.js';
-import { clearFieldError, isFieldErrorVisible, renderErrorSummary, showFieldError, validateField, validateForm, validateRadioGroup, } from './form-validation.js';
+import { getFields, isFormField } from './form-fields.js';
+import { clearFieldError, createRuleMap, isFieldErrorVisible, renderErrorSummary, showFieldError, validateField, validateForm, validateRadioGroup, } from './form-validation.js';
 import { FEEDBACK_RULES } from './validators.js';
 export function initFeedbackForm(exerciseId) {
-    const form = document.querySelector('#feedback-form');
-    const errorSummary = document.querySelector('#feedback-error-summary');
-    const successBox = document.querySelector('#feedback-success');
-    if (form === null || errorSummary === null || successBox === null) {
+    const formEl = document.querySelector('#feedback-form');
+    const errorSummaryEl = document.querySelector('#feedback-error-summary');
+    const successBoxEl = document.querySelector('#feedback-success');
+    if (!(formEl instanceof HTMLFormElement) ||
+        !(errorSummaryEl instanceof HTMLElement) ||
+        !(successBoxEl instanceof HTMLElement)) {
         return;
     }
+    const form = formEl;
+    const errorSummary = errorSummaryEl;
+    const successBox = successBoxEl;
     form.noValidate = true;
+    const ruleMap = createRuleMap(FEEDBACK_RULES);
     const hiddenIdField = form.elements.namedItem('exerciseId');
-    if (hiddenIdField !== null) {
-        hiddenIdField.value = exerciseId ?? '';
+    if (hiddenIdField instanceof HTMLInputElement) {
+        hiddenIdField.value = exerciseId;
     }
     const RADIO_GROUPS = [
         { name: 'rating', label: 'Оцінка інструкції', message: 'Оберіть оцінку від 1 до 5' },
@@ -25,11 +32,14 @@ export function initFeedbackForm(exerciseId) {
         if (!field.name || field.type === 'hidden') {
             return;
         }
-        if (field.type === 'radio' && field.name === 'rating') {
-            validateRadioGroup(form, 'rating', RADIO_GROUPS[0].message);
+        if (field instanceof HTMLInputElement && field.type === 'radio' && field.name === 'rating') {
+            const group = RADIO_GROUPS[0];
+            if (group !== undefined) {
+                validateRadioGroup(form, 'rating', group.message);
+            }
             return;
         }
-        const message = validateField(field, FEEDBACK_RULES, getContext());
+        const message = validateField(field, ruleMap, getContext());
         if (message === '') {
             clearFieldError(form, field);
         }
@@ -38,36 +48,36 @@ export function initFeedbackForm(exerciseId) {
         }
     }
     form.addEventListener('focusout', (event) => {
-        const field = event.target;
-        if (field instanceof HTMLElement && 'name' in field && field.type !== 'radio') {
-            checkSingleField(field);
+        const target = event.target;
+        if (target instanceof Element && isFormField(target) && target.type !== 'radio') {
+            checkSingleField(target);
         }
     });
     form.addEventListener('input', (event) => {
-        const field = event.target;
-        if (field instanceof HTMLElement && 'name' in field && isFieldErrorVisible(form, field)) {
-            checkSingleField(field);
+        const target = event.target;
+        if (target instanceof Element && isFormField(target) && isFieldErrorVisible(target)) {
+            checkSingleField(target);
         }
     });
     form.addEventListener('change', (event) => {
-        const field = event.target;
-        if (field instanceof HTMLInputElement &&
-            (field.type === 'radio' || field.type === 'checkbox')) {
-            checkSingleField(field);
+        const target = event.target;
+        if (target instanceof HTMLInputElement &&
+            (target.type === 'radio' || target.type === 'checkbox')) {
+            checkSingleField(target);
         }
     });
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         successBox.hidden = true;
-        const errors = validateForm(form, FEEDBACK_RULES, getContext(), RADIO_GROUPS);
+        const errors = validateForm(form, ruleMap, getContext(), RADIO_GROUPS);
         renderErrorSummary(errorSummary, errors);
         if (errors.length > 0) {
             return;
         }
         const payload = formDataToFeedback(new FormData(form));
         form.reset();
-        if (hiddenIdField !== null) {
-            hiddenIdField.value = exerciseId ?? '';
+        if (hiddenIdField instanceof HTMLInputElement) {
+            hiddenIdField.value = exerciseId;
         }
         successBox.textContent = `Дякуємо! Ваш відгук (оцінка ${payload.rating}/5) та заявку на тренування ${payload.trainingDate} о ${payload.trainingTime} успішно прийнято.`;
         successBox.hidden = false;
@@ -75,9 +85,9 @@ export function initFeedbackForm(exerciseId) {
     form.addEventListener('reset', () => {
         errorSummary.hidden = true;
         errorSummary.replaceChildren();
-        for (const el of form.elements) {
-            if (el.name) {
-                clearFieldError(form, el);
+        for (const field of getFields(form)) {
+            if (field.name) {
+                clearFieldError(form, field);
             }
         }
         const fieldset = form.querySelector('[data-group="rating"]');
