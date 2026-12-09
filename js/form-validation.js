@@ -1,8 +1,15 @@
+import { getFields } from './form-fields.js';
 import { getNativeMessage } from './messages.js';
 import { validateGroupSelected } from './validators.js';
 function getErrorElement(form, fieldOrName) {
     const name = typeof fieldOrName === 'string' ? fieldOrName : fieldOrName.name;
     return form.querySelector(`[data-error-for="${name}"]`);
+}
+export function createRuleMap(rules) {
+    return new Map(Object.entries(rules));
+}
+export function getRules(ruleMap, name) {
+    return ruleMap.get(name) ?? [];
 }
 export function showFieldError(form, field, message) {
     field.setAttribute('aria-invalid', 'true');
@@ -21,13 +28,13 @@ export function clearFieldError(form, field) {
 export function isFieldErrorVisible(field) {
     return field.getAttribute('aria-invalid') === 'true';
 }
-export function validateField(field, rules, context) {
+export function validateField(field, ruleMap, context) {
     field.setCustomValidity('');
     const nativeMessage = getNativeMessage(field);
     if (nativeMessage !== '') {
         return nativeMessage;
     }
-    const fieldRules = rules[field.name] ?? [];
+    const fieldRules = getRules(ruleMap, field.name);
     for (const rule of fieldRules) {
         const message = rule(field.value, context);
         if (message !== '') {
@@ -40,7 +47,8 @@ export function validateField(field, rules, context) {
 export function validateRadioGroup(form, groupName, message) {
     const fieldset = form.querySelector(`[data-group="${groupName}"]`);
     const checked = form.querySelector(`input[name="${groupName}"]:checked`);
-    const errorMessage = validateGroupSelected(checked ? [checked.value] : [], message);
+    const values = checked instanceof HTMLInputElement ? [checked.value] : [];
+    const errorMessage = validateGroupSelected(values, message);
     if (fieldset !== null) {
         if (errorMessage !== '') {
             fieldset.setAttribute('aria-invalid', 'true');
@@ -84,29 +92,31 @@ export function renderErrorSummary(summaryContainer, errors) {
     summaryContainer.hidden = false;
     summaryContainer.focus();
 }
-export function validateForm(form, rules, context, radioGroups = []) {
+export function validateForm(form, ruleMap, context, radioGroups = []) {
     const errors = [];
     const checkedRadioNames = new Set(radioGroups.map((g) => g.name));
-    for (const element of form.elements) {
-        if (!element.name || element.disabled || element.type === 'hidden') {
+    for (const field of getFields(form)) {
+        if (!field.name || field.disabled || field.type === 'hidden') {
             continue;
         }
-        if (element.type === 'radio' && checkedRadioNames.has(element.name)) {
+        if (field.type === 'radio' && checkedRadioNames.has(field.name)) {
             continue;
         }
-        const message = validateField(element, rules, context);
+        const message = validateField(field, ruleMap, context);
         if (message !== '') {
-            showFieldError(form, element, message);
-            const labelEl = form.querySelector(`label[for="${element.id}"]`);
-            const labelText = labelEl ? labelEl.textContent.replace(':', '').trim() : element.name;
+            showFieldError(form, field, message);
+            const labelEl = form.querySelector(`label[for="${field.id}"]`);
+            const labelText = labelEl?.textContent
+                ? labelEl.textContent.replace(':', '').trim()
+                : field.name;
             errors.push({
-                targetId: element.id,
+                targetId: field.id,
                 label: labelText,
                 message,
             });
         }
         else {
-            clearFieldError(form, element);
+            clearFieldError(form, field);
         }
     }
     for (const group of radioGroups) {
