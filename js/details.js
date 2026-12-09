@@ -1,9 +1,9 @@
 import { formatDate, formatNumber } from './format.js';
-const DIFFICULTY_CLASSES = Object.freeze({
+const DIFFICULTY_CLASSES = {
     easy: 'badge--easy',
     medium: 'badge--medium',
     hard: 'badge--hard',
-});
+};
 function createSpecRow(termText, valueNode) {
     const row = document.createElement('div');
     row.className = 'specs-list__row';
@@ -25,7 +25,8 @@ export function renderNotFound(container, breadcrumbCurrent) {
     heading.textContent = 'Позицію не знайдено';
     const text = document.createElement('p');
     text.className = 'text-muted';
-    text.textContent = 'Запитаної вправи немає в каталозі або в адресному рядку вказано некоректний ідентифікатор.';
+    text.textContent =
+        'Запитаної вправи немає в каталозі або в адресному рядку вказано некоректний ідентифікатор.';
     const backLink = document.createElement('a');
     backLink.className = 'button button--primary';
     backLink.href = 'index.html';
@@ -79,12 +80,14 @@ export function renderExerciseDetails(item, container, breadcrumbCategory, bread
     dataEl.textContent = formatNumber(item.baseReps);
     volumeFrag.append(dataEl, ` ${item.unit}`);
     const diffBadge = document.createElement('span');
-    diffBadge.className = `badge ${DIFFICULTY_CLASSES[item.difficulty] ?? 'badge--medium'}`;
+    diffBadge.className = `badge ${DIFFICULTY_CLASSES[item.difficulty]}`;
     diffBadge.textContent = item.difficultyLabel;
     const timeEl = document.createElement('time');
     timeEl.dateTime = item.updatedAt;
     timeEl.textContent = formatDate(item.updatedAt);
-    const statusText = document.createTextNode(item.isAvailable ? 'Доступна для тренувань у залі' : 'Тимчасово недоступна (обслуговування інвентарю)');
+    const statusText = document.createTextNode(item.isAvailable
+        ? 'Доступна для тренувань у залі'
+        : 'Тимчасово недоступна (обслуговування інвентарю)');
     dl.append(createSpecRow('Категорія:', catBadge), createSpecRow('Базовий обсяг:', volumeFrag), createSpecRow('Складність:', diffBadge), createSpecRow('Оновлено:', timeEl), createSpecRow('Статус:', statusText));
     specsSection.append(specsHeading, dl);
     hero.append(figure, specsSection);

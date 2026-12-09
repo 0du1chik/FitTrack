@@ -1,12 +1,13 @@
 import { formatDate, formatNumber } from './format.js';
+import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
-const DIFFICULTY_CLASSES = Object.freeze({
+const DIFFICULTY_CLASSES = {
   easy: 'badge--easy',
   medium: 'badge--medium',
   hard: 'badge--hard',
-});
+} as const satisfies Record<DifficultyLevel, string>;
 
-function createSpecRow(termText, valueNode) {
+function createSpecRow(termText: string, valueNode: Node): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'specs-list__row';
 
@@ -20,7 +21,10 @@ function createSpecRow(termText, valueNode) {
   return row;
 }
 
-export function renderNotFound(container, breadcrumbCurrent) {
+export function renderNotFound(
+  container: HTMLElement,
+  breadcrumbCurrent: HTMLElement | null,
+): void {
   document.title = 'Позицію не знайдено — FitTrack';
   if (breadcrumbCurrent !== null) {
     breadcrumbCurrent.textContent = 'Позицію не знайдено';
@@ -34,7 +38,8 @@ export function renderNotFound(container, breadcrumbCurrent) {
 
   const text = document.createElement('p');
   text.className = 'text-muted';
-  text.textContent = 'Запитаної вправи немає в каталозі або в адресному рядку вказано некоректний ідентифікатор.';
+  text.textContent =
+    'Запитаної вправи немає в каталозі або в адресному рядку вказано некоректний ідентифікатор.';
 
   const backLink = document.createElement('a');
   backLink.className = 'button button--primary';
@@ -45,7 +50,12 @@ export function renderNotFound(container, breadcrumbCurrent) {
   container.replaceChildren(box);
 }
 
-export function renderExerciseDetails(item, container, breadcrumbCategory, breadcrumbCurrent) {
+export function renderExerciseDetails(
+  item: Exercise,
+  container: HTMLElement,
+  breadcrumbCategory: HTMLElement | null,
+  breadcrumbCurrent: HTMLElement | null,
+): void {
   document.title = `${item.title} — FitTrack`;
   if (breadcrumbCategory !== null) {
     breadcrumbCategory.textContent = item.categoryLabel;
@@ -100,7 +110,7 @@ export function renderExerciseDetails(item, container, breadcrumbCategory, bread
   volumeFrag.append(dataEl, ` ${item.unit}`);
 
   const diffBadge = document.createElement('span');
-  diffBadge.className = `badge ${DIFFICULTY_CLASSES[item.difficulty] ?? 'badge--medium'}`;
+  diffBadge.className = `badge ${DIFFICULTY_CLASSES[item.difficulty]}`;
   diffBadge.textContent = item.difficultyLabel;
 
   const timeEl = document.createElement('time');
@@ -108,7 +118,9 @@ export function renderExerciseDetails(item, container, breadcrumbCategory, bread
   timeEl.textContent = formatDate(item.updatedAt);
 
   const statusText = document.createTextNode(
-    item.isAvailable ? 'Доступна для тренувань у залі' : 'Тимчасово недоступна (обслуговування інвентарю)',
+    item.isAvailable
+      ? 'Доступна для тренувань у залі'
+      : 'Тимчасово недоступна (обслуговування інвентарю)',
   );
 
   dl.append(
