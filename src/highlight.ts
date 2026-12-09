@@ -1,6 +1,9 @@
 import { normalize } from './collection.js';
 
-export function createHighlightedText(text, query) {
+export function createHighlightedText(
+  text: string,
+  query: string,
+): readonly (string | HTMLElement)[] {
   const needle = normalize(query);
   if (needle === '') {
     return [text];

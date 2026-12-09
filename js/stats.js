@@ -1,4 +1,5 @@
-import { CATEGORY_LABELS } from './filters.js';
+import { categoryLabel } from './format.js';
+import { MUSCLE_GROUPS } from './types/exercise.js';
 const decimalFormatter = new Intl.NumberFormat('uk-UA', {
     maximumFractionDigits: 1,
 });
@@ -15,16 +16,15 @@ function createStatItem(label, valueText) {
 }
 export function renderStats(stats, categoryCounts, container) {
     const items = [
-        createStatItem('Знайдено вправ', integerFormatter.format(stats.count)),
+        createStatItem('Знайдено вправ', integerFormatter.format(stats.total)),
         createStatItem('Середній обсяг', stats.averageReps === null ? '—' : `${decimalFormatter.format(stats.averageReps)} повт./сек.`),
         createStatItem('Мін. обсяг', stats.minReps === null ? '—' : integerFormatter.format(stats.minReps)),
         createStatItem('Макс. обсяг', stats.maxReps === null ? '—' : integerFormatter.format(stats.maxReps)),
         createStatItem('Доступно в залі', integerFormatter.format(stats.availableCount)),
     ];
-    const categories = ['chest', 'back', 'legs', 'shoulders', 'core', 'cardio'];
-    for (const catKey of categories) {
-        const count = categoryCounts[catKey] ?? 0;
-        items.push(createStatItem(CATEGORY_LABELS[catKey], integerFormatter.format(count)));
+    for (const catKey of MUSCLE_GROUPS) {
+        const count = categoryCounts[catKey];
+        items.push(createStatItem(categoryLabel(catKey), integerFormatter.format(count)));
     }
     container.replaceChildren(...items);
 }

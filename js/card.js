@@ -1,30 +1,31 @@
+import { requireElement } from './dom.js';
 import { buildDetailsUrl, formatDate, formatNumber } from './format.js';
 import { createHighlightedText } from './highlight.js';
-const DIFFICULTY_CLASSES = Object.freeze({
+const DIFFICULTY_CLASSES = {
     easy: 'badge--easy',
     medium: 'badge--medium',
     hard: 'badge--hard',
-});
+};
 export function createCard(item, template, query = '') {
-    const fragment = template.content.cloneNode(true);
-    const listItem = fragment.querySelector('.exercise-item');
-    const card = fragment.querySelector('.exercise-card');
+    const fragment = document.importNode(template.content, true);
+    const listItem = requireElement('.exercise-item', HTMLLIElement, fragment);
+    const card = requireElement('.exercise-card', HTMLElement, listItem);
     card.dataset.id = item.id;
     card.dataset.available = String(item.isAvailable);
     const titleId = `title-${item.id}`;
-    const titleHeading = card.querySelector('.exercise-card__title');
+    const titleHeading = requireElement('.exercise-card__title', HTMLHeadingElement, card);
     titleHeading.id = titleId;
     card.setAttribute('aria-labelledby', titleId);
     const detailsHref = buildDetailsUrl(item.id);
-    const titleLink = card.querySelector('.exercise-card__title-link');
+    const titleLink = requireElement('.exercise-card__title-link', HTMLAnchorElement, card);
     titleLink.replaceChildren(...createHighlightedText(item.title, query));
     titleLink.href = detailsHref;
-    const categoryBadge = card.querySelector('[data-field="category"]');
+    const categoryBadge = requireElement('[data-field="category"]', HTMLElement, card);
     categoryBadge.textContent = item.categoryLabel;
-    const difficultyBadge = card.querySelector('[data-field="difficulty"]');
+    const difficultyBadge = requireElement('[data-field="difficulty"]', HTMLElement, card);
     difficultyBadge.textContent = item.difficultyLabel;
-    difficultyBadge.classList.add(DIFFICULTY_CLASSES[item.difficulty] ?? 'badge--medium');
-    const statusBadge = card.querySelector('[data-field="status"]');
+    difficultyBadge.classList.add(DIFFICULTY_CLASSES[item.difficulty]);
+    const statusBadge = requireElement('[data-field="status"]', HTMLElement, card);
     if (item.isAvailable) {
         statusBadge.hidden = true;
     }
@@ -32,35 +33,35 @@ export function createCard(item, template, query = '') {
         statusBadge.hidden = false;
         statusBadge.textContent = 'Недоступно';
     }
-    const image = card.querySelector('.exercise-card__image');
+    const image = requireElement('.exercise-card__image', HTMLImageElement, card);
     image.src = item.image;
     image.alt = item.imageAlt;
     image.title = item.imageCaption;
-    const caption = card.querySelector('.exercise-card__caption');
+    const caption = requireElement('.exercise-card__caption', HTMLElement, card);
     caption.textContent = item.imageCaption;
-    const shortDesc = card.querySelector('.exercise-card__desc');
+    const shortDesc = requireElement('.exercise-card__desc', HTMLElement, card);
     shortDesc.textContent = item.shortDesc;
     const fullDescId = `description-${item.id}`;
-    const fullDesc = card.querySelector('.exercise-card__full-desc');
+    const fullDesc = requireElement('.exercise-card__full-desc', HTMLElement, card);
     fullDesc.id = fullDescId;
     fullDesc.textContent = item.description;
     fullDesc.hidden = true;
-    const metric = card.querySelector('.exercise-card__metric');
+    const metric = requireElement('.exercise-card__metric', HTMLDataElement, card);
     metric.value = String(item.baseReps);
     metric.textContent = formatNumber(item.baseReps);
-    const unit = card.querySelector('[data-field="unit"]');
+    const unit = requireElement('[data-field="unit"]', HTMLElement, card);
     unit.textContent = item.unit;
-    const time = card.querySelector('.exercise-card__date');
+    const time = requireElement('.exercise-card__date', HTMLTimeElement, card);
     time.dateTime = item.updatedAt;
     time.textContent = formatDate(item.updatedAt);
-    const favoriteButton = card.querySelector('[data-action="favorite"]');
+    const favoriteButton = requireElement('[data-action="favorite"]', HTMLButtonElement, card);
     favoriteButton.setAttribute('aria-pressed', 'false');
     favoriteButton.textContent = 'У вибране';
-    const descriptionButton = card.querySelector('[data-action="toggle-description"]');
+    const descriptionButton = requireElement('[data-action="toggle-description"]', HTMLButtonElement, card);
     descriptionButton.setAttribute('aria-expanded', 'false');
     descriptionButton.setAttribute('aria-controls', fullDescId);
     descriptionButton.textContent = 'Показати опис';
-    const detailsLink = card.querySelector('.exercise-card__details-link');
+    const detailsLink = requireElement('.exercise-card__details-link', HTMLAnchorElement, card);
     detailsLink.href = detailsHref;
     detailsLink.setAttribute('aria-label', `Читати детальний опис вправи ${item.title}`);
     return listItem;
