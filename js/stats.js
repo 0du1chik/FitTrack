@@ -2,6 +2,7 @@ import { CATEGORY_LABELS } from './filters.js';
 const decimalFormatter = new Intl.NumberFormat('uk-UA', {
     maximumFractionDigits: 1,
 });
+
 const integerFormatter = new Intl.NumberFormat('uk-UA');
 function createStatItem(label, valueText) {
     const wrapper = document.createElement('div');
