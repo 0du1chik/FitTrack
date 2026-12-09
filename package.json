@@ -1,0 +1,30 @@
+{
+  "name": "fittrack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Навчальний вебпроєкт із дисципліни «Клієнтські технології Web-програмування» (Варіант 8 — тренування та силові вправи).",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "checks": "tsc && node js/checks.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0du1chik/FitTrack.git"
+  },
+  "keywords": [],
+  "author": "Мартиненко Олександр",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/0du1chik/FitTrack/issues"
+  },
+  "homepage": "https://github.com/0du1chik/FitTrack#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
