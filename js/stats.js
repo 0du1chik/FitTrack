@@ -1,4 +1,5 @@
 import { CATEGORY_LABELS } from './filters.js';
+
 const decimalFormatter = new Intl.NumberFormat('uk-UA', {
     maximumFractionDigits: 1,
 });
