@@ -1,24 +1,14 @@
+import { readText } from './form-values.js';
+import { isCategoryFilter, isSortKey } from './guards.js';
 import { DEFAULT_STATE } from './types/filter-state.js';
 export { DEFAULT_STATE };
-const ALLOWED_CATEGORIES = new Set(['all', 'chest', 'back', 'legs', 'shoulders', 'core', 'cardio']);
-const ALLOWED_SORTS = new Set(['title-asc', 'reps-asc', 'reps-desc', 'date-desc', 'difficulty-asc']);
-export const CATEGORY_LABELS = Object.freeze({
-    all: 'Усі групи',
-    chest: 'Грудні',
-    back: 'Спина',
-    legs: 'Ноги',
-    shoulders: 'Плечі',
-    core: "М'язи кору",
-    cardio: 'Кардіо',
-});
-export function readFilterState(form) {
-    const data = new FormData(form);
-    const rawCategory = String(data.get('category') ?? DEFAULT_STATE.category);
-    const rawSort = String(data.get('sort') ?? DEFAULT_STATE.sort);
+export function readFilterState(data) {
+    const rawCategory = readText(data, 'category');
+    const rawSort = readText(data, 'sort');
     return {
-        query: String(data.get('query') ?? DEFAULT_STATE.query),
-        category: ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : DEFAULT_STATE.category,
-        sort: ALLOWED_SORTS.has(rawSort) ? rawSort : DEFAULT_STATE.sort,
+        query: readText(data, 'query'),
+        category: isCategoryFilter(rawCategory) ? rawCategory : DEFAULT_STATE.category,
+        sort: isSortKey(rawSort) ? rawSort : DEFAULT_STATE.sort,
     };
 }
 export function readStateFromUrl(search = window.location.search) {
@@ -28,21 +18,25 @@ export function readStateFromUrl(search = window.location.search) {
     const rawSort = params.get('sort');
     return {
         query: rawQuery !== null ? rawQuery : DEFAULT_STATE.query,
-        category: rawCategory !== null && ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : DEFAULT_STATE.category,
-        sort: rawSort !== null && ALLOWED_SORTS.has(rawSort) ? rawSort : DEFAULT_STATE.sort,
+        category: rawCategory !== null && isCategoryFilter(rawCategory)
+            ? rawCategory
+            : DEFAULT_STATE.category,
+        sort: rawSort !== null && isSortKey(rawSort) ? rawSort : DEFAULT_STATE.sort,
     };
 }
 export function applyStateToForm(form, state) {
     const queryInput = form.elements.namedItem('query');
-    if (queryInput !== null) {
+    if (queryInput instanceof HTMLInputElement) {
         queryInput.value = state.query;
     }
     const categoryRadios = form.querySelectorAll('input[name="category"]');
     for (const radio of categoryRadios) {
-        radio.checked = radio.value === state.category;
+        if (radio instanceof HTMLInputElement) {
+            radio.checked = radio.value === state.category;
+        }
     }
     const sortSelect = form.elements.namedItem('sort');
-    if (sortSelect !== null) {
+    if (sortSelect instanceof HTMLSelectElement) {
         sortSelect.value = state.sort;
     }
 }

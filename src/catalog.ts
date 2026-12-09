@@ -1,53 +1,73 @@
-import type { CatalogStats } from './collection.js';
+import { createCard } from './card.js';
 import { categoryLabel } from './format.js';
-import { MUSCLE_GROUPS, type MuscleGroup } from './types/exercise.js';
+import type { Exercise, MuscleGroup } from './types/exercise.js';
 
-const decimalFormatter = new Intl.NumberFormat('uk-UA', {
-  maximumFractionDigits: 1,
-});
-
-const integerFormatter = new Intl.NumberFormat('uk-UA');
-
-function createStatItem(label: string, valueText: string): HTMLDivElement {
-  const wrapper = document.createElement('div');
-  wrapper.className = 'stats-grid__item';
-
-  const dt = document.createElement('dt');
-  dt.textContent = label;
-
-  const dd = document.createElement('dd');
-  dd.textContent = valueText;
-
-  wrapper.append(dt, dd);
-  return wrapper;
+export interface EmptyStateOptions {
+  hasData?: boolean;
+  query?: string;
+  category?: MuscleGroup | 'all';
+  onReset?: (() => void) | null;
 }
 
-export function renderStats(
-  stats: CatalogStats,
-  categoryCounts: Record<MuscleGroup, number>,
-  container: HTMLElement,
-): void {
-  const items: HTMLDivElement[] = [
-    createStatItem('Знайдено вправ', integerFormatter.format(stats.total)),
-    createStatItem(
-      'Середній обсяг',
-      stats.averageReps === null ? '—' : `${decimalFormatter.format(stats.averageReps)} повт./сек.`,
-    ),
-    createStatItem(
-      'Мін. обсяг',
-      stats.minReps === null ? '—' : integerFormatter.format(stats.minReps),
-    ),
-    createStatItem(
-      'Макс. обсяг',
-      stats.maxReps === null ? '—' : integerFormatter.format(stats.maxReps),
-    ),
-    createStatItem('Доступно в залі', integerFormatter.format(stats.availableCount)),
-  ];
+export interface RenderCatalogOptions extends EmptyStateOptions {}
 
-  for (const catKey of MUSCLE_GROUPS) {
-    const count = categoryCounts[catKey];
-    items.push(createStatItem(categoryLabel(catKey), integerFormatter.format(count)));
+export function createEmptyState({
+  hasData = true,
+  query = '',
+  category = 'all',
+  onReset = null,
+}: EmptyStateOptions = {}): HTMLLIElement {
+  const emptyItem = document.createElement('li');
+  emptyItem.className = 'exercise-list__empty';
+
+  const text = document.createElement('p');
+  if (!hasData) {
+    text.textContent = 'У каталозі наразі немає жодної вправи.';
+    emptyItem.append(text);
+    return emptyItem;
   }
 
-  container.replaceChildren(...items);
+  const trimmedQuery = query.trim();
+  const categoryName = category === 'all' ? 'Усі групи' : categoryLabel(category);
+
+  if (trimmedQuery !== '' && category !== 'all') {
+    text.textContent = `За запитом «${trimmedQuery}» у категорії «${categoryName}» нічого не знайдено.`;
+  } else if (trimmedQuery !== '') {
+    text.textContent = `За запитом «${trimmedQuery}» нічого не знайдено.`;
+  } else if (category !== 'all') {
+    text.textContent = `У категорії «${categoryName}» наразі немає вправ.`;
+  } else {
+    text.textContent = 'За вибраними параметрами фільтрації нічого не знайдено.';
+  }
+
+  emptyItem.append(text);
+
+  if (typeof onReset === 'function') {
+    const resetButton = document.createElement('button');
+    resetButton.type = 'button';
+    resetButton.className = 'button button--secondary';
+    resetButton.textContent = 'Скинути фільтри';
+    resetButton.addEventListener('click', onReset);
+    emptyItem.append(resetButton);
+  }
+
+  return emptyItem;
+}
+
+export function renderCatalog(
+  items: readonly Exercise[],
+  listElement: HTMLUListElement,
+  template: HTMLTemplateElement,
+  options: RenderCatalogOptions = {},
+): number {
+  const { query = '', category = 'all', hasData = true, onReset = null } = options;
+
+  if (items.length === 0) {
+    listElement.replaceChildren(createEmptyState({ hasData, query, category, onReset }));
+    return 0;
+  }
+
+  const cards = items.map((item) => createCard(item, template, query));
+  listElement.replaceChildren(...cards);
+  return cards.length;
 }

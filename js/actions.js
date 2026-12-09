@@ -1,4 +1,8 @@
 import { formatFavoritesCounter } from './format.js';
+export const CARD_ACTIONS = ['favorite', 'toggle-description'];
+export function isCardAction(value) {
+    return CARD_ACTIONS.some((action) => action === value);
+}
 function toggleFavorite(button, listElement, counterElement) {
     const isPressed = button.getAttribute('aria-pressed') === 'true';
     const nextState = !isPressed;
@@ -13,30 +17,40 @@ function toggleDescription(button, card) {
     const isExpanded = button.getAttribute('aria-expanded') === 'true';
     const nextState = !isExpanded;
     const descriptionId = button.getAttribute('aria-controls');
-    const descriptionElement = descriptionId ? card.querySelector(`#${CSS.escape(descriptionId)}`) : null;
+    const descriptionElement = descriptionId !== null ? card.querySelector(`#${CSS.escape(descriptionId)}`) : null;
     button.setAttribute('aria-expanded', String(nextState));
     button.textContent = nextState ? 'Сховати опис' : 'Показати опис';
-    if (descriptionElement !== null) {
+    if (descriptionElement instanceof HTMLElement) {
         descriptionElement.hidden = !nextState;
     }
 }
-export function createCatalogClickHandler(counterElement) {
-    return function handleCatalogClick(event) {
-        const button = event.target.closest('[data-action]');
-        if (button === null || !event.currentTarget.contains(button)) {
-            return;
-        }
-        const card = button.closest('.exercise-card');
-        if (card === null) {
-            return;
-        }
-        const action = button.dataset.action;
-        if (action === 'favorite') {
-            toggleFavorite(button, event.currentTarget, counterElement);
-        }
-        else if (action === 'toggle-description') {
+function runAction(action, button, card, listElement, counterElement) {
+    switch (action) {
+        case 'favorite':
+            toggleFavorite(button, listElement, counterElement);
+            break;
+        case 'toggle-description':
             toggleDescription(button, card);
+            break;
+        default: {
+            const unreachable = action;
+            throw new Error(`Невідома дія картки: ${String(unreachable)}`);
         }
-    };
+    }
+}
+export function handleCatalogClick(event, listElement, counterElement) {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const button = event.target.closest('[data-action]');
+    if (!(button instanceof HTMLButtonElement) || !listElement.contains(button)) {
+        return;
+    }
+    const card = button.closest('.exercise-card');
+    const action = button.dataset.action;
+    if (card === null || !isCardAction(action)) {
+        return;
+    }
+    runAction(action, button, card, listElement, counterElement);
 }
 //# sourceMappingURL=actions.js.map

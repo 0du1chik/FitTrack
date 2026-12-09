@@ -1,12 +1,12 @@
-import { createCatalogClickHandler } from './actions.js';
+import { handleCatalogClick } from './actions.js';
 import { renderCatalog } from './catalog.js';
 import { applyFilters, calculateStats, countByCategory } from './collection.js';
 import { exercises } from './data.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
 import {
-  DEFAULT_STATE,
   applyStateToForm,
+  DEFAULT_STATE,
   readFilterState,
   readStateFromUrl,
   syncStateToUrl,
@@ -14,17 +14,18 @@ import {
 import { EXERCISE_FORMS, formatFavoritesCounter, formatNumber, pluralize } from './format.js';
 import { renderStats } from './stats.js';
 
-const filterForm = requireElement('.filter-form');
-const catalogList = requireElement('.exercise-list');
-const cardTemplate = requireElement('#exercise-card-template');
-const statsContainer = requireElement('#stats-grid');
-const resultsStatus = requireElement('#catalog-status');
-const favoritesCounter = document.querySelector('#favorites-counter');
+const filterForm = requireElement('.filter-form', HTMLFormElement);
+const catalogList = requireElement('.exercise-list', HTMLUListElement);
+const cardTemplate = requireElement('#exercise-card-template', HTMLTemplateElement);
+const statsContainer = requireElement('#stats-grid', HTMLElement);
+const resultsStatus = requireElement('#catalog-status', HTMLElement);
+const favoritesCounterEl = document.querySelector('#favorites-counter');
+const favoritesCounter = favoritesCounterEl instanceof HTMLElement ? favoritesCounterEl : null;
 
 let state = readStateFromUrl();
 applyStateToForm(filterForm, state);
 
-function updatePage() {
+function updatePage(): void {
   const filtered = applyFilters(exercises, state);
   const stats = calculateStats(filtered);
   const categoryCounts = countByCategory(filtered);
@@ -49,27 +50,27 @@ function updatePage() {
   syncStateToUrl(state);
 }
 
-const handleDebouncedSearch = debounce(() => {
-  state = readFilterState(filterForm);
+const handleDebouncedSearch = debounce((): void => {
+  state = readFilterState(new FormData(filterForm));
   updatePage();
 }, 250);
 
-filterForm.addEventListener('input', (event) => {
-  if (event.target.name === 'query') {
+filterForm.addEventListener('input', (event: Event) => {
+  if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
     handleDebouncedSearch();
   }
 });
 
-filterForm.addEventListener('change', (event) => {
-  if (event.target.name !== 'query') {
-    state = readFilterState(filterForm);
+filterForm.addEventListener('change', (event: Event) => {
+  if (!(event.target instanceof HTMLInputElement && event.target.name === 'query')) {
+    state = readFilterState(new FormData(filterForm));
     updatePage();
   }
 });
 
-filterForm.addEventListener('submit', (event) => {
+filterForm.addEventListener('submit', (event: SubmitEvent) => {
   event.preventDefault();
-  state = readFilterState(filterForm);
+  state = readFilterState(new FormData(filterForm));
   updatePage();
 });
 
@@ -78,6 +79,8 @@ filterForm.addEventListener('reset', () => {
   updatePage();
 });
 
-catalogList.addEventListener('click', createCatalogClickHandler(favoritesCounter));
+catalogList.addEventListener('click', (event: MouseEvent) => {
+  handleCatalogClick(event, catalogList, favoritesCounter);
+});
 
 updatePage();
