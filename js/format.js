@@ -74,4 +74,8 @@ export const EXERCISE_FORMS = Object.freeze({
     many: 'вправ',
     other: 'вправи',
 });
+export function formatFoundCounter(count) {
+    const word = pluralize(count, EXERCISE_FORMS);
+    return `Знайдено ${formatNumber(count)} ${word}`;
+}
 //# sourceMappingURL=format.js.map
