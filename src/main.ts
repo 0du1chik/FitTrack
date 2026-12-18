@@ -21,10 +21,10 @@ interface CatalogView {
   readonly template: HTMLTemplateElement;
 }
 
-const form = requireElement('#filters', HTMLFormElement);
-const list = requireElement('#catalog', HTMLUListElement);
+const form = requireElement('#filters form', HTMLFormElement);
+const list = requireElement('.exercise-list', HTMLUListElement);
 const status = requireElement('#catalog-status', HTMLElement);
-const stats = requireElement('#stats', HTMLElement);
+const stats = requireElement('#stats-grid', HTMLElement);
 const template = requireElement('#exercise-card-template', HTMLTemplateElement);
 const favoritesCounter = document.querySelector('#favorites-counter');
 const counterElement = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;

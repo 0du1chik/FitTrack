@@ -42,6 +42,18 @@
       <h1>Деталі вправи</h1>
     </div>
 
+    <p id="details-status" role="status" aria-live="polite"></p>
+
+    <section id="reviews-section" aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading">Відгуки про вправу</h2>
+      <div id="reviews-container"></div>
+    </section>
+
+    <section id="related-section" aria-labelledby="related-heading">
+      <h2 id="related-heading">Схожі вправи</h2>
+      <ul id="related-exercises" class="exercise-list"></ul>
+    </section>
+
     <section id="feedback-section" class="section-feedback" aria-labelledby="feedback-heading">
       <h2 id="feedback-heading">Залишити відгук та записатися на відпрацювання техніки</h2>
 
@@ -131,6 +143,45 @@
     <p><a href="index.html">← Повернутися до загального каталогу вправ</a></p>
     <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №8.</small></p>
   </footer>
+
+  <template id="exercise-card-template">
+    <li class="exercise-item">
+      <article class="exercise-card">
+        <header class="card-header">
+          <h3 class="exercise-card__title">
+            <a class="exercise-card__title-link" href="details.html">Назва вправи</a>
+          </h3>
+          <div class="exercise-card__badges">
+            <span class="badge badge--category" data-field="category">Категорія</span>
+            <span class="badge" data-field="difficulty">Складність</span>
+            <span class="badge badge--unavailable" data-field="status" hidden>Недоступно</span>
+          </div>
+        </header>
+
+        <figure class="exercise-card__media">
+          <img class="exercise-card__image" src="images/squat-800.webp" alt="" width="400" height="300" loading="lazy">
+          <figcaption class="exercise-card__caption">Підпис зображення</figcaption>
+        </figure>
+
+        <div class="exercise-card__body">
+          <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
+          <p class="exercise-card__full-desc" hidden>Повний опис техніки та біомеханіки.</p>
+        </div>
+
+        <footer class="card-footer">
+          <div class="card-meta">
+            <span>Обсяг: <data class="exercise-card__metric" value="0">0</data> <span data-field="unit">повт.</span></span>
+            <time class="exercise-card__date" datetime="2026-01-01">1 січня 2026 р.</time>
+          </div>
+          <div class="exercise-card__actions">
+            <button class="button button--secondary button--small" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+            <button class="button button--secondary button--small" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+          </div>
+          <a class="button button--secondary button--small exercise-card__details-link" href="details.html">Детальніше про вправу</a>
+        </footer>
+      </article>
+    </li>
+  </template>
 
   <script type="module" src="js/details-page.js"></script>
 </body>
