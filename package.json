@@ -8,6 +8,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "api": "json-server api/db.json --port 3000",
     "build": "tsc",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
@@ -25,6 +26,7 @@
   },
   "homepage": "https://github.com/0du1chik/FitTrack#readme",
   "devDependencies": {
+    "json-server": "^1.0.0-beta.15",
     "typescript": "^7.0.2"
   }
 }
