@@ -105,6 +105,15 @@
       </noscript>
 
       <ul class="exercise-list"></ul>
+        <div id="catalog-empty" class="state-box" hidden>
+          <p>За вашим запитом нічого не знайдено.</p>
+          <button type="button" id="empty-reset-btn" class="btn-secondary">Скинути фільтри</button>
+        </div>
+
+        <div id="catalog-error" class="state-box error-box" role="alert" hidden>
+          <p id="catalog-error-text"></p>
+          <button type="button" id="catalog-retry-btn" class="btn-primary">Спробувати ще раз</button>
+        </div>
 
       <template id="exercise-card-template">
         <li class="exercise-item">
