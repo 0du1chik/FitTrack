@@ -1,16 +1,16 @@
 import { handleCatalogClick } from './actions.js';
-import { renderCatalog } from './catalog.js';
-import { applyFilters, calculateStats, countByCategory } from './collection.js';
+import { renderCatalogState } from './catalog-view.js';
+import { applyFilters } from './collection.js';
+import { readDataSource, REQUEST_TIMEOUT_MS } from './config.js';
+import { createService } from './create-service.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
 import { isAbortError } from './errors.js';
 import { applyStateToForm, readFilterState } from './filters.js';
-import { formatFoundCounter } from './format.js';
 import { createLatestRequest, withTimeout } from './latest-request.js';
-import { createMockService, readMockOptions } from './mock-service.js';
-import { renderStats } from './stats.js';
+import { describeError, toListState } from './load-state.js';
+import { retry } from './retry.js';
 import { DEFAULT_STATE } from './types/filter-state.js';
-const REQUEST_TIMEOUT_MS = 5000;
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);
 const status = requireElement('#catalog-status', HTMLElement);
@@ -18,51 +18,44 @@ const stats = requireElement('#stats-grid', HTMLElement);
 const template = requireElement('#exercise-card-template', HTMLTemplateElement);
 const favoritesCounter = document.querySelector('#favorites-counter');
 const counterElement = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
-const view = { list, status, stats, template };
-const service = createMockService(readMockOptions(window.location.search));
+const emptyBox = document.getElementById('catalog-empty');
+const errorBox = document.getElementById('catalog-error');
+const errorText = document.getElementById('catalog-error-text');
+const retryBtn = document.getElementById('catalog-retry-btn');
+const retryButton = retryBtn instanceof HTMLButtonElement ? retryBtn : null;
+const emptyResetBtn = document.getElementById('empty-reset-btn');
+const emptyResetButton = emptyResetBtn instanceof HTMLButtonElement ? emptyResetBtn : null;
+const view = {
+    list,
+    status,
+    stats,
+    template,
+    emptyBox,
+    errorBox,
+    errorText,
+    retryButton,
+};
+const service = createService(readDataSource(new URL(window.location.href)));
 const nextSignal = createLatestRequest();
-function showLoading(target) {
-    target.list.setAttribute('aria-busy', 'true');
-    target.status.textContent = 'Завантаження…';
-}
-function showError(target, message) {
-    target.list.removeAttribute('aria-busy');
-    target.list.replaceChildren();
-    target.status.textContent = message;
-}
+let currentState = DEFAULT_STATE;
 async function loadCatalog(dataService, target, state, signal) {
-    showLoading(target);
-    const timeoutSignal = withTimeout(signal, REQUEST_TIMEOUT_MS);
+    renderCatalogState(target, { status: 'loading' }, state.query);
     try {
-        const found = await dataService.searchItems(state.query, timeoutSignal);
+        const found = await retry(() => dataService.searchItems(state.query, withTimeout(signal, REQUEST_TIMEOUT_MS)), { attempts: 3, baseDelayMs: 500, signal });
         const sorted = applyFilters(found, { ...state, query: '' });
-        renderCatalog(sorted, target.list, target.template, {
-            query: state.query,
-            category: state.category,
-            hasData: found.length > 0,
-            onReset: () => {
-                applyStateToForm(form, DEFAULT_STATE);
-                requestCatalog(DEFAULT_STATE);
-            },
-        });
-        renderStats(calculateStats(sorted), countByCategory(sorted), target.stats);
-        target.list.removeAttribute('aria-busy');
-        target.status.textContent = formatFoundCounter(sorted.length);
+        renderCatalogState(target, toListState(sorted), state.query);
     }
     catch (error) {
         if (isAbortError(error) && signal.aborted) {
             return;
         }
-        if (isAbortError(error)) {
-            showError(target, 'Час очікування відповіді від сервісу вичерпано. Спробуйте ще раз.');
-            console.error(error);
-            return;
-        }
-        showError(target, 'Не вдалося завантажити каталог вправ. Спробуйте пізніше.');
         console.error(error);
+        const info = describeError(error);
+        renderCatalogState(target, { status: 'error', message: info.message, canRetry: info.canRetry }, state.query);
     }
 }
 function requestCatalog(state) {
+    currentState = state;
     void loadCatalog(service, view, state, nextSignal());
 }
 const debouncedSearch = debounce(() => {
@@ -91,6 +84,13 @@ form.addEventListener('reset', () => {
 });
 list.addEventListener('click', (event) => {
     handleCatalogClick(event, list, counterElement);
+});
+retryButton?.addEventListener('click', () => {
+    requestCatalog(currentState);
+});
+emptyResetButton?.addEventListener('click', () => {
+    applyStateToForm(form, DEFAULT_STATE);
+    requestCatalog(DEFAULT_STATE);
 });
 requestCatalog(readFilterState(new FormData(form)));
 //# sourceMappingURL=main.js.map
