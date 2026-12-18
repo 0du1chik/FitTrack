@@ -1,86 +1,122 @@
 import { handleCatalogClick } from './actions.js';
 import { renderCatalog } from './catalog.js';
 import { applyFilters, calculateStats, countByCategory } from './collection.js';
-import { exercises } from './data.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
-import {
-  applyStateToForm,
-  DEFAULT_STATE,
-  readFilterState,
-  readStateFromUrl,
-  syncStateToUrl,
-} from './filters.js';
-import { EXERCISE_FORMS, formatFavoritesCounter, formatNumber, pluralize } from './format.js';
+import { isAbortError } from './errors.js';
+import type { ExerciseService } from './exercise-service.js';
+import { applyStateToForm, readFilterState } from './filters.js';
+import { formatFoundCounter } from './format.js';
+import { createLatestRequest, withTimeout } from './latest-request.js';
+import { createMockService, readMockOptions } from './mock-service.js';
 import { renderStats } from './stats.js';
+import { DEFAULT_STATE, type FilterState } from './types/filter-state.js';
 
-const filterForm = requireElement('.filter-form', HTMLFormElement);
-const catalogList = requireElement('.exercise-list', HTMLUListElement);
-const cardTemplate = requireElement('#exercise-card-template', HTMLTemplateElement);
-const statsContainer = requireElement('#stats-grid', HTMLElement);
-const resultsStatus = requireElement('#catalog-status', HTMLElement);
-const favoritesCounterEl = document.querySelector('#favorites-counter');
-const favoritesCounter = favoritesCounterEl instanceof HTMLElement ? favoritesCounterEl : null;
+const REQUEST_TIMEOUT_MS = 5000;
 
-let state = readStateFromUrl();
-applyStateToForm(filterForm, state);
-
-function updatePage(): void {
-  const filtered = applyFilters(exercises, state);
-  const stats = calculateStats(filtered);
-  const categoryCounts = countByCategory(filtered);
-
-  renderCatalog(filtered, catalogList, cardTemplate, {
-    query: state.query,
-    category: state.category,
-    hasData: exercises.length > 0,
-    onReset: () => {
-      filterForm.reset();
-    },
-  });
-
-  renderStats(stats, categoryCounts, statsContainer);
-
-  resultsStatus.textContent = `Показано ${formatNumber(filtered.length)} ${pluralize(filtered.length, EXERCISE_FORMS)} із ${formatNumber(exercises.length)}`;
-
-  if (favoritesCounter !== null) {
-    favoritesCounter.textContent = formatFavoritesCounter(0);
-  }
-
-  syncStateToUrl(state);
+interface CatalogView {
+  readonly list: HTMLUListElement;
+  readonly status: HTMLElement;
+  readonly stats: HTMLElement;
+  readonly template: HTMLTemplateElement;
 }
 
-const handleDebouncedSearch = debounce((): void => {
-  state = readFilterState(new FormData(filterForm));
-  updatePage();
+const form = requireElement('#filters', HTMLFormElement);
+const list = requireElement('#catalog', HTMLUListElement);
+const status = requireElement('#catalog-status', HTMLElement);
+const stats = requireElement('#stats', HTMLElement);
+const template = requireElement('#exercise-card-template', HTMLTemplateElement);
+const favoritesCounter = document.querySelector('#favorites-counter');
+const counterElement = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
+
+const view: CatalogView = { list, status, stats, template };
+const service: ExerciseService = createMockService(readMockOptions(window.location.search));
+const nextSignal = createLatestRequest();
+
+function showLoading(target: CatalogView): void {
+  target.list.setAttribute('aria-busy', 'true');
+  target.status.textContent = 'Завантаження…';
+}
+
+function showError(target: CatalogView, message: string): void {
+  target.list.removeAttribute('aria-busy');
+  target.list.replaceChildren();
+  target.status.textContent = message;
+}
+
+async function loadCatalog(
+  dataService: ExerciseService,
+  target: CatalogView,
+  state: FilterState,
+  signal: AbortSignal,
+): Promise<void> {
+  showLoading(target);
+  const timeoutSignal = withTimeout(signal, REQUEST_TIMEOUT_MS);
+
+  try {
+    const found = await dataService.searchItems(state.query, timeoutSignal);
+    const sorted = applyFilters(found, { ...state, query: '' });
+
+    renderCatalog(sorted, target.list, target.template, {
+      query: state.query,
+      category: state.category,
+      hasData: found.length > 0,
+      onReset: () => {
+        applyStateToForm(form, DEFAULT_STATE);
+        requestCatalog(DEFAULT_STATE);
+      },
+    });
+    renderStats(calculateStats(sorted), countByCategory(sorted), target.stats);
+    target.list.removeAttribute('aria-busy');
+    target.status.textContent = formatFoundCounter(sorted.length);
+  } catch (error: unknown) {
+    if (isAbortError(error) && signal.aborted) {
+      return;
+    }
+    if (isAbortError(error)) {
+      showError(target, 'Час очікування відповіді від сервісу вичерпано. Спробуйте ще раз.');
+      console.error(error);
+      return;
+    }
+    showError(target, 'Не вдалося завантажити каталог вправ. Спробуйте пізніше.');
+    console.error(error);
+  }
+}
+
+function requestCatalog(state: FilterState): void {
+  void loadCatalog(service, view, state, nextSignal());
+}
+
+const debouncedSearch = debounce(() => {
+  requestCatalog(readFilterState(new FormData(form)));
 }, 250);
 
-filterForm.addEventListener('input', (event: Event) => {
-  if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
-    handleDebouncedSearch();
-  }
-});
-
-filterForm.addEventListener('change', (event: Event) => {
-  if (!(event.target instanceof HTMLInputElement && event.target.name === 'query')) {
-    state = readFilterState(new FormData(filterForm));
-    updatePage();
-  }
-});
-
-filterForm.addEventListener('submit', (event: SubmitEvent) => {
+form.addEventListener('submit', (event: SubmitEvent) => {
   event.preventDefault();
-  state = readFilterState(new FormData(filterForm));
-  updatePage();
+  requestCatalog(readFilterState(new FormData(form)));
 });
 
-filterForm.addEventListener('reset', () => {
-  state = { ...DEFAULT_STATE };
-  updatePage();
+form.addEventListener('input', (event: Event) => {
+  if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
+    debouncedSearch();
+  }
 });
 
-catalogList.addEventListener('click', (event: MouseEvent) => {
-  handleCatalogClick(event, catalogList, favoritesCounter);
+form.addEventListener('change', (event: Event) => {
+  if (event.target instanceof HTMLInputElement && event.target.type === 'radio') {
+    requestCatalog(readFilterState(new FormData(form)));
+  } else if (event.target instanceof HTMLSelectElement) {
+    requestCatalog(readFilterState(new FormData(form)));
+  }
 });
 
-updatePage();
+form.addEventListener('reset', () => {
+  applyStateToForm(form, DEFAULT_STATE);
+  requestCatalog(DEFAULT_STATE);
+});
+
+list.addEventListener('click', (event: MouseEvent) => {
+  handleCatalogClick(event, list, counterElement);
+});
+
+requestCatalog(readFilterState(new FormData(form)));

@@ -91,3 +91,8 @@ export const EXERCISE_FORMS: PluralForms = Object.freeze({
   many: 'вправ',
   other: 'вправи',
 });
+
+export function formatFoundCounter(count: number): string {
+  const word = pluralize(count, EXERCISE_FORMS);
+  return `Знайдено ${formatNumber(count)} ${word}`;
+}
