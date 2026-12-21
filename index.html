@@ -97,7 +97,8 @@
     </section>
 
     <section id="exercises" class="section-catalog" aria-labelledby="catalog-heading">
-      <h2 id="catalog-heading">Каталог вправ</h2>
+      <h2 id="catalog-heading" tabindex="-1">Каталог вправ</h2>
+      <p id="page-notice" class="page-notice" role="status" hidden></p>
       <p id="catalog-status" class="catalog-status" aria-live="polite">Показано 13 вправ із 13</p>
 
       <noscript>
@@ -114,6 +115,8 @@
           <p id="catalog-error-text"></p>
           <button type="button" id="catalog-retry-btn" class="btn-primary">Спробувати ще раз</button>
         </div>
+      
+      <nav id="pagination" aria-label="Сторінки каталогу" hidden></nav>
 
       <template id="exercise-card-template">
         <li class="exercise-item">

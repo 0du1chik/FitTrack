@@ -1244,3 +1244,54 @@
     display: none;
   }
 }
+
+/* Пагінація каталогу */
+#pagination {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+#pagination ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#pagination a,
+#pagination span[aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#pagination a {
+  color: inherit;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+#pagination a:hover,
+#pagination a:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+#pagination span[aria-current="page"] {
+  background-color: #f97316; /* під твій помаранчевий акцент */
+  border-color: #f97316;
+  color: #111827;
+  font-weight: 700;
+}
