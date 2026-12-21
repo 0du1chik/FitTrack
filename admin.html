@@ -78,10 +78,11 @@
 
     <section class="section-admin-form" aria-labelledby="add-exercise-heading">
       <h2 id="add-exercise-heading">Додати нову вправу</h2>
+      <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
 
       <div id="admin-error-summary" class="error-summary" tabindex="-1" hidden></div>
 
-      <form id="exercise-add-form" action="admin.html" method="post" class="admin-form">
+      <form id="create-form" action="admin.html" method="post" class="admin-form">
         <div class="form-grid">
           <p class="form__group">
             <label class="form__label" for="ex-code">Код вправи:</label>
@@ -274,6 +275,6 @@
     <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №10. Всі права захищено.</small></p>
   </footer>
 
-  <script type="module" src="js/admin-page.js"></script>
+  <script type="module" src="js/create-page.js"></script>
 </body>
 </html>
