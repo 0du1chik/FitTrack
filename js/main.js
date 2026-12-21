@@ -1,21 +1,26 @@
 import { handleCatalogClick } from './actions.js';
+import { readCatalogQuery, writeCatalogQuery } from './catalog-query.js';
 import { renderCatalogState } from './catalog-view.js';
-import { applyFilters } from './collection.js';
-import { readDataSource, REQUEST_TIMEOUT_MS } from './config.js';
+import { REQUEST_TIMEOUT_MS, readDataSource } from './config.js';
 import { createService } from './create-service.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
 import { isAbortError } from './errors.js';
-import { applyStateToForm, readFilterState } from './filters.js';
+import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { createLatestRequest, withTimeout } from './latest-request.js';
 import { describeError, toListState } from './load-state.js';
+import { readNotice } from './notice.js';
+import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { retry } from './retry.js';
-import { DEFAULT_STATE } from './types/filter-state.js';
+import { DEFAULT_QUERY } from './types/catalog-query.js';
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);
 const status = requireElement('#catalog-status', HTMLElement);
 const stats = requireElement('#stats-grid', HTMLElement);
 const template = requireElement('#exercise-card-template', HTMLTemplateElement);
+const catalogHeading = requireElement('#catalog-heading', HTMLElement);
+const pagination = requireElement('#pagination', HTMLElement);
+const noticeEl = document.getElementById('page-notice');
 const favoritesCounter = document.querySelector('#favorites-counter');
 const counterElement = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
 const emptyBox = document.getElementById('catalog-empty');
@@ -37,13 +42,49 @@ const view = {
 };
 const service = createService(readDataSource(new URL(window.location.href)));
 const nextSignal = createLatestRequest();
-let currentState = DEFAULT_STATE;
-async function loadCatalog(dataService, target, state, signal) {
-    renderCatalogState(target, { status: 'loading' }, state.query);
+let currentQuery = DEFAULT_QUERY;
+function showNoticeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const notice = readNotice(params);
+    if (notice === null) {
+        return;
+    }
+    if (noticeEl !== null) {
+        noticeEl.textContent = notice.message;
+        noticeEl.hidden = false;
+    }
+    params.delete('notice');
+    const nextSearch = params.toString();
+    const cleanUrl = `${window.location.pathname}${nextSearch === '' ? '' : `?${nextSearch}`}${window.location.hash}`;
+    window.history.replaceState(null, '', cleanUrl);
+}
+function updateUrl(query, mode) {
+    if (mode === 'none') {
+        return;
+    }
+    const search = writeCatalogQuery(query);
+    const targetUrl = `${window.location.pathname}${search}`;
+    if (mode === 'push') {
+        window.history.pushState(null, '', targetUrl);
+    }
+    else {
+        window.history.replaceState(null, '', targetUrl);
+    }
+}
+async function loadCatalog(dataService, target, query, signal, focusHeading) {
+    renderCatalogState(target, { status: 'loading' }, query.query);
+    pagination.hidden = true;
     try {
-        const found = await retry(() => dataService.searchItems(state.query, withTimeout(signal, REQUEST_TIMEOUT_MS)), { attempts: 3, baseDelayMs: 500, signal });
-        const sorted = applyFilters(found, { ...state, query: '' });
-        renderCatalogState(target, toListState(sorted), state.query);
+        const pageResult = await retry(() => dataService.getPage(query, withTimeout(signal, REQUEST_TIMEOUT_MS)), { attempts: 3, baseDelayMs: 500, signal });
+        if (pageResult.page !== query.page) {
+            currentQuery = { ...query, page: pageResult.page };
+            updateUrl(currentQuery, 'replace');
+        }
+        renderCatalogState(target, toListState(pageResult.data), query.query);
+        renderPagination(pagination, pageResult, currentQuery);
+        if (focusHeading) {
+            catalogHeading.focus();
+        }
     }
     catch (error) {
         if (isAbortError(error) && signal.aborted) {
@@ -51,19 +92,20 @@ async function loadCatalog(dataService, target, state, signal) {
         }
         console.error(error);
         const info = describeError(error);
-        renderCatalogState(target, { status: 'error', message: info.message, canRetry: info.canRetry }, state.query);
+        renderCatalogState(target, { status: 'error', message: info.message, canRetry: info.canRetry }, query.query);
     }
 }
-function requestCatalog(state) {
-    currentState = state;
-    void loadCatalog(service, view, state, nextSignal());
+function requestCatalog(query, historyMode = 'none', focusHeading = false) {
+    currentQuery = query;
+    updateUrl(query, historyMode);
+    void loadCatalog(service, view, query, nextSignal(), focusHeading);
 }
 const debouncedSearch = debounce(() => {
-    requestCatalog(readFilterState(new FormData(form)));
+    requestCatalog(readQueryFromForm(form), 'replace');
 }, 250);
 form.addEventListener('submit', (event) => {
     event.preventDefault();
-    requestCatalog(readFilterState(new FormData(form)));
+    requestCatalog(readQueryFromForm(form), 'push');
 });
 form.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
@@ -71,26 +113,40 @@ form.addEventListener('input', (event) => {
     }
 });
 form.addEventListener('change', (event) => {
-    if (event.target instanceof HTMLInputElement && event.target.type === 'radio') {
-        requestCatalog(readFilterState(new FormData(form)));
-    }
-    else if (event.target instanceof HTMLSelectElement) {
-        requestCatalog(readFilterState(new FormData(form)));
+    if ((event.target instanceof HTMLInputElement && event.target.type === 'radio') ||
+        event.target instanceof HTMLSelectElement) {
+        requestCatalog(readQueryFromForm(form), 'push');
     }
 });
 form.addEventListener('reset', () => {
-    applyStateToForm(form, DEFAULT_STATE);
-    requestCatalog(DEFAULT_STATE);
+    fillFilterForm(form, DEFAULT_QUERY);
+    requestCatalog(DEFAULT_QUERY, 'push');
+});
+pagination.addEventListener('click', (event) => {
+    const targetPage = readLinkTarget(event);
+    if (targetPage === null) {
+        return;
+    }
+    event.preventDefault();
+    requestCatalog({ ...currentQuery, page: targetPage }, 'push', true);
+});
+window.addEventListener('popstate', () => {
+    const queryFromUrl = readCatalogQuery(new URLSearchParams(window.location.search));
+    fillFilterForm(form, queryFromUrl);
+    requestCatalog(queryFromUrl, 'none');
 });
 list.addEventListener('click', (event) => {
     handleCatalogClick(event, list, counterElement);
 });
 retryButton?.addEventListener('click', () => {
-    requestCatalog(currentState);
+    requestCatalog(currentQuery, 'none');
 });
 emptyResetButton?.addEventListener('click', () => {
-    applyStateToForm(form, DEFAULT_STATE);
-    requestCatalog(DEFAULT_STATE);
+    fillFilterForm(form, DEFAULT_QUERY);
+    requestCatalog(DEFAULT_QUERY, 'push');
 });
-requestCatalog(readFilterState(new FormData(form)));
+showNoticeFromUrl();
+const initialQuery = readCatalogQuery(new URLSearchParams(window.location.search));
+fillFilterForm(form, initialQuery);
+requestCatalog(initialQuery, 'none');
 //# sourceMappingURL=main.js.map
