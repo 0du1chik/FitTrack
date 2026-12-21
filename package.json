@@ -9,6 +9,7 @@
   },
   "scripts": {
     "api": "json-server api/db.json --port 3000",
+    "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",
     "build": "tsc",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
@@ -26,6 +27,7 @@
   },
   "homepage": "https://github.com/0du1chik/FitTrack#readme",
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "json-server": "^1.0.0-beta.15",
     "typescript": "^7.0.2"
   }
