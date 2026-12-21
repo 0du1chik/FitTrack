@@ -3,9 +3,12 @@ import { exercises } from './data.js';
 import { delay } from './delay.js';
 import { NotFoundError, ServiceError } from './errors.js';
 import type { ExerciseService } from './exercise-service.js';
+import { paginate } from './paginate.js';
 import { isExercise, isReview, parseList, parseOne } from './parse.js';
 import { reviews } from './reviews-data.js';
-import type { Exercise, MuscleGroup } from './types/exercise.js';
+import { type CatalogQuery, type Page, PER_PAGE, type SortKey } from './types/catalog-query.js';
+import type { Exercise, MuscleGroup, NewExercise } from './types/exercise.js';
+import type { ExercisePatch } from './types/exercise-patch.js';
 import type { Review } from './types/review.js';
 
 export interface MockOptions {
@@ -13,6 +16,7 @@ export interface MockOptions {
   readonly maxDelayMs: number;
   readonly failureRate: number;
   readonly random: () => number;
+  readonly generateId?: () => string;
 }
 
 export const DEFAULT_MOCK_OPTIONS: MockOptions = {
@@ -20,7 +24,38 @@ export const DEFAULT_MOCK_OPTIONS: MockOptions = {
   maxDelayMs: 1200,
   failureRate: 0,
   random: Math.random,
+  generateId: () => crypto.randomUUID(),
 };
+
+const DIFFICULTY_RANK = {
+  easy: 1,
+  medium: 2,
+  hard: 3,
+} as const;
+
+const ukCollator = new Intl.Collator('uk-UA');
+
+function sortExercises(items: readonly Exercise[], sort: SortKey): Exercise[] {
+  const copy = [...items];
+  switch (sort) {
+    case 'title-asc':
+      return copy.sort((a, b) => ukCollator.compare(a.title, b.title));
+    case 'title-desc':
+      return copy.sort((a, b) => ukCollator.compare(b.title, a.title));
+    case 'difficulty-asc':
+      return copy.sort(
+        (a, b) =>
+          DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty] ||
+          ukCollator.compare(a.title, b.title),
+      );
+    case 'difficulty-desc':
+      return copy.sort(
+        (a, b) =>
+          DIFFICULTY_RANK[b.difficulty] - DIFFICULTY_RANK[a.difficulty] ||
+          ukCollator.compare(a.title, b.title),
+      );
+  }
+}
 
 function pickDelay(options: MockOptions): number {
   const min = Math.max(0, options.minDelayMs);
@@ -68,6 +103,7 @@ export function readMockOptions(search: string): MockOptions {
     maxDelayMs,
     failureRate,
     random: DEFAULT_MOCK_OPTIONS.random,
+    generateId: DEFAULT_MOCK_OPTIONS.generateId,
   };
 }
 
@@ -76,14 +112,17 @@ export function createMockService(
   itemsSource: readonly Exercise[] = exercises,
   reviewsSource: readonly Review[] = reviews,
 ): ExerciseService {
+  let items: Exercise[] = [...itemsSource];
+  const makeId = options.generateId ?? (() => crypto.randomUUID());
+
   return {
     async getItems(signal?: AbortSignal): Promise<readonly Exercise[]> {
-      const json = await respond(itemsSource, options, signal);
+      const json = await respond(items, options, signal);
       return parseList(json, isExercise);
     },
 
     async getItem(id: string, signal?: AbortSignal): Promise<Exercise> {
-      const found = itemsSource.find((item) => item.id === id) ?? null;
+      const found = items.find((item) => item.id === id) ?? null;
       const json = await respond(found, options, signal);
       const parsed = parseOne(json, isExercise);
       if (parsed === null) {
@@ -96,7 +135,7 @@ export function createMockService(
       category: MuscleGroup,
       signal?: AbortSignal,
     ): Promise<readonly Exercise[]> {
-      const filtered = itemsSource.filter((item) => item.category === category);
+      const filtered = items.filter((item) => item.category === category);
       const json = await respond(filtered, options, signal);
       return parseList(json, isExercise);
     },
@@ -108,8 +147,8 @@ export function createMockService(
       const needle = normalize(query);
       const matched =
         needle === ''
-          ? itemsSource
-          : itemsSource.filter((item) => {
+          ? items
+          : items.filter((item) => {
               const haystack = [
                 item.title,
                 item.shortDesc,
@@ -131,6 +170,82 @@ export function createMockService(
       const matched = reviewsSource.filter((rev) => rev.exerciseId === exerciseId);
       const json = await respond(matched, options, signal);
       return parseList(json, isReview);
+    },
+
+    async getPage(
+      query: CatalogQuery,
+      signal?: AbortSignal,
+    ): Promise<Page<Exercise>> {
+      const needle = normalize(query.query);
+      const filtered = items.filter((item) => {
+        if (query.category !== 'all' && item.category !== query.category) {
+          return false;
+        }
+        if (query.difficulty !== 'all' && item.difficulty !== query.difficulty) {
+          return false;
+        }
+        if (needle === '') {
+          return true;
+        }
+        return (
+          normalize(item.title).includes(needle) ||
+          normalize(item.description).includes(needle)
+        );
+      });
+      const sorted = sortExercises(filtered, query.sort);
+      const pageResult = paginate(sorted, query.page, PER_PAGE);
+      const json = await respond(pageResult.data, options, signal);
+      const data = parseList(json, isExercise);
+      return {
+        data,
+        page: pageResult.page,
+        pages: pageResult.pages,
+        total: pageResult.total,
+      };
+    },
+
+    async createItem(
+      item: NewExercise,
+      signal?: AbortSignal,
+    ): Promise<Exercise> {
+      const created: Exercise = { ...item, id: makeId() };
+      const json = await respond(created, options, signal);
+      const parsed = parseOne(json, isExercise);
+      if (parsed === null) {
+        throw new ServiceError('Не вдалося створити позицію');
+      }
+      items = [...items, parsed];
+      return parsed;
+    },
+
+    async updateItem(
+      id: string,
+      patch: ExercisePatch,
+      signal?: AbortSignal,
+    ): Promise<Exercise> {
+      const existing = items.find((item) => item.id === id);
+      if (existing === undefined) {
+        await respond(null, options, signal);
+        throw new NotFoundError(id);
+      }
+      const updated: Exercise = { ...existing, ...patch, id: existing.id };
+      const json = await respond(updated, options, signal);
+      const parsed = parseOne(json, isExercise);
+      if (parsed === null) {
+        throw new ServiceError('Не вдалося оновити позицію');
+      }
+      items = items.map((item) => (item.id === id ? parsed : item));
+      return parsed;
+    },
+
+    async deleteItem(id: string, signal?: AbortSignal): Promise<void> {
+      const exists = items.some((item) => item.id === id);
+      if (!exists) {
+        await respond(null, options, signal);
+        throw new NotFoundError(id);
+      }
+      await respond({ deleted: id }, options, signal);
+      items = items.filter((item) => item.id !== id);
     },
   };
 }
