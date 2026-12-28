@@ -16,7 +16,8 @@
       <p class="brand__subtitle">Платформа для планування тренувань, аналізу техніки та прогресу навантажень.</p>
     </div>
 
-    <nav aria-label="Основна навігація" class="main-nav">
+    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
+    <nav id="site-nav" aria-label="Основна навігація" class="main-nav" popover>
       <ul class="main-nav__list">
         <li><a class="main-nav__link" href="index.html" aria-current="page">Каталог вправ</a></li>
         <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
@@ -99,23 +100,23 @@
     <section id="exercises" class="section-catalog" aria-labelledby="catalog-heading">
       <h2 id="catalog-heading" tabindex="-1">Каталог вправ</h2>
       <p id="page-notice" class="page-notice" role="status" hidden></p>
-      <p id="catalog-status" class="catalog-status" aria-live="polite">Показано 13 вправ із 13</p>
+      <p id="catalog-status" class="catalog-status" aria-live="polite">Показано 14 вправ із 14</p>
 
       <noscript>
         <p class="noscript-banner">Для відображення динамічного каталогу вправ увімкніть підтримку JavaScript у налаштуваннях браузера.</p>
       </noscript>
 
       <ul class="exercise-list"></ul>
-        <div id="catalog-empty" class="state-box" hidden>
-          <p>За вашим запитом нічого не знайдено.</p>
-          <button type="button" id="empty-reset-btn" class="btn-secondary">Скинути фільтри</button>
-        </div>
+      <div id="catalog-empty" class="state-box" hidden>
+        <p>За вашим запитом нічого не знайдено.</p>
+        <button type="button" id="empty-reset-btn" class="btn-secondary">Скинути фільтри</button>
+      </div>
 
-        <div id="catalog-error" class="state-box error-box" role="alert" hidden>
-          <p id="catalog-error-text"></p>
-          <button type="button" id="catalog-retry-btn" class="btn-primary">Спробувати ще раз</button>
-        </div>
-      
+      <div id="catalog-error" class="state-box error-box" role="alert" hidden>
+        <p id="catalog-error-text"></p>
+        <button type="button" id="catalog-retry-btn" class="btn-primary">Спробувати ще раз</button>
+      </div>
+
       <nav id="pagination" aria-label="Сторінки каталогу" hidden></nav>
 
       <template id="exercise-card-template">
@@ -183,7 +184,7 @@
         Проєкт у <a href="https://github.com/0du1chik" target="_blank" rel="noopener noreferrer">профілі GitHub</a>
       </address>
     </div>
-    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №9. Всі права захищено.</small></p>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №16. Всі права захищено.</small></p>
     <p><a href="#site-header">Повернутися на початок сторінки</a></p>
   </footer>
 

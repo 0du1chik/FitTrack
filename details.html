@@ -8,14 +8,15 @@
   <link rel="stylesheet" href="css/main.css">
   <title>Деталі вправи — FitTrack</title>
 </head>
-<body class="page page--with-breadcrumbs">
+<body class="page page--with-breadcrumbs page--details">
 
   <header id="site-header" class="site-header">
     <div class="brand">
       <p class="brand__title">FitTrack — Довідник силових вправ</p>
       <p class="brand__subtitle">Детальний розбір техніки та біомеханіки рухів.</p>
     </div>
-    <nav aria-label="Основна навігація" class="main-nav">
+    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
+    <nav id="site-nav" aria-label="Основна навігація" class="main-nav" popover>
       <ul class="main-nav__list">
         <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
         <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
@@ -43,15 +44,11 @@
     </div>
 
     <p id="details-status" role="status" aria-live="polite"></p>
+    <button id="details-retry-btn" class="button button--secondary" type="button" hidden>Спробувати ще раз</button>
 
     <section id="reviews-section" aria-labelledby="reviews-heading">
       <h2 id="reviews-heading">Відгуки про вправу</h2>
       <div id="reviews-container"></div>
-    </section>
-
-    <section id="related-section" aria-labelledby="related-heading">
-      <h2 id="related-heading">Схожі вправи</h2>
-      <ul id="related-exercises" class="exercise-list"></ul>
     </section>
 
     <section id="feedback-section" class="section-feedback" aria-labelledby="feedback-heading">
@@ -139,13 +136,18 @@
 
   </main>
 
+  <aside id="related-section" class="related" aria-labelledby="related-heading">
+    <h2 id="related-heading">Схожі вправи</h2>
+    <ul id="related-exercises" class="related__list"></ul>
+  </aside>
+
   <footer class="site-footer">
     <p><a href="index.html">← Повернутися до загального каталогу вправ</a></p>
-    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №8.</small></p>
+    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №16.</small></p>
   </footer>
 
   <template id="exercise-card-template">
-    <li class="exercise-item">
+    <li class="exercise-item related__item">
       <article class="exercise-card">
         <header class="card-header">
           <h3 class="exercise-card__title">
