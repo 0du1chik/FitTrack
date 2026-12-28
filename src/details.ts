@@ -1,4 +1,5 @@
 import { formatDate, formatNumber } from './format.js';
+import { buildImagePath, buildSrcset } from './images.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -80,15 +81,34 @@ export function renderExerciseDetails(
 
   const figure = document.createElement('figure');
   figure.className = 'exercise-card__media details-hero__media';
+
+  // Мистецьке кадрування через <picture> (ЛР №16)
+  const picture = document.createElement('picture');
+
+  const wideSource = document.createElement('source');
+  wideSource.media = '(width >= 40rem)';
+  wideSource.type = 'image/webp';
+  wideSource.srcset = buildSrcset(item.id, [640, 960]);
+  wideSource.sizes = '(width >= 64rem) 50vw, 100vw';
+
+  const narrowSource = document.createElement('source');
+  narrowSource.type = 'image/webp';
+  narrowSource.srcset = buildSrcset(item.id, [320, 480]);
+  narrowSource.sizes = '100vw';
+
   const img = document.createElement('img');
-  img.src = item.image;
+  img.src = buildImagePath(item.id, 640);
   img.alt = item.imageAlt;
-  img.width = 800;
-  img.height = 500;
+  img.width = 640;
+  img.height = 480;
+  img.setAttribute('fetchpriority', 'high');
+
+  picture.append(wideSource, narrowSource, img);
+
   const figcaption = document.createElement('figcaption');
   figcaption.className = 'exercise-card__caption';
   figcaption.textContent = item.imageCaption;
-  figure.append(img, figcaption);
+  figure.append(picture, figcaption);
 
   const specsSection = document.createElement('section');
   specsSection.className = 'details-hero__specs';
@@ -146,6 +166,7 @@ export function renderExerciseDetails(
   tableHeading.textContent = 'Програма навантаження за рівнями складності';
 
   const table = document.createElement('table');
+  table.className = 'program-table';
   const caption = document.createElement('caption');
   caption.textContent = 'Рекомендований обсяг підходів та повторень залежно від підготовки спортсмена';
 
@@ -178,6 +199,7 @@ export function renderExerciseDetails(
 
     const setsCell = document.createElement('td');
     setsCell.className = 'table__num';
+    setsCell.dataset.label = 'Кількість підходів';
     const setsData = document.createElement('data');
     setsData.value = String(rowItem.sets);
     setsData.textContent = formatNumber(rowItem.sets);
@@ -185,10 +207,12 @@ export function renderExerciseDetails(
 
     const repsCell = document.createElement('td');
     repsCell.className = 'table__num';
+    repsCell.dataset.label = 'Кількість повторень';
     repsCell.textContent = rowItem.reps;
 
     const percentCell = document.createElement('td');
     percentCell.className = 'table__num';
+    percentCell.dataset.label = 'Відсоток від 1ПМ';
     const percentData = document.createElement('data');
     percentData.value = String(rowItem.percent1RM);
     percentData.textContent = `${formatNumber(rowItem.percent1RM)}%`;

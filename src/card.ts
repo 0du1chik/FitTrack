@@ -1,6 +1,12 @@
 import { requireElement } from './dom.js';
 import { buildDetailsUrl, formatDate, formatNumber } from './format.js';
 import { createHighlightedText } from './highlight.js';
+import {
+  buildImagePath,
+  buildSrcset,
+  CARD_SIZES,
+  IMAGE_WIDTHS,
+} from './images.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -47,7 +53,12 @@ export function createCard(
   }
 
   const image = requireElement('.exercise-card__image', HTMLImageElement, card);
-  image.src = item.image;
+  image.sizes = CARD_SIZES;
+  image.srcset = buildSrcset(item.id, IMAGE_WIDTHS);
+  image.src = buildImagePath(item.id, 640);
+  image.width = 640;
+  image.height = 480;
+  image.loading = 'lazy';
   image.alt = item.imageAlt;
   image.title = item.imageCaption;
 
