@@ -1,4 +1,13 @@
 /* ==========================================================================
+   Точки перелому (mobile first, у rem — за вмістом):
+   - 40rem (640px): навігація сайту вміщується в шапку в один рядок;
+                    кнопка "Меню" ховається, рядок чипів переноситься.
+   - 64rem (1024px): каркас сторінки каталогу переходить у 2 стовпці
+                     (бічна панель фільтрів + каталог); на сторінці деталей
+                     схожі позиції стають у вузьку бічну колонку.
+   ========================================================================== */
+
+/* ==========================================================================
    Оголошення порядку каскадних шарів
    ========================================================================== */
 @layer reset, base, components, utilities;
@@ -39,78 +48,51 @@
 }
 
 /* ==========================================================================
-   2. ШАР BASE: Дизайн-токени, темна тема, типографіка, таблиці, списки
+   2. ШАР BASE: Дизайн-токени (light-dark), типографіка, таблиці, списки
    ========================================================================== */
 @layer base {
   :root {
     color-scheme: light dark;
 
-    /* Кольорові токени (Світла енергійна спортивна тема) */
-    --color-bg: #f6f7f9;
-    --color-surface: #ffffff;
-    --color-surface-alt: #eef1f5;
-    --color-text: #161b22;
-    --color-text-muted: #4b5563;
-    --color-accent: #d9480f;
-    --color-accent-hover: #b83b0a;
-    --color-accent-text: #ffffff;
-    --color-border: #8c959f;
-    --color-border-subtle: #d0d7de;
-    --color-focus: #0969da;
-    --color-error: #cf222e;
+    /* Кольорові токени через light-dark() (без окремого prefers-color-scheme) */
+    --color-bg: light-dark(#f6f7f9, #0d1117);
+    --color-surface: light-dark(#ffffff, #161b22);
+    --color-surface-alt: light-dark(#eef1f5, #21262d);
+    --color-text: light-dark(#161b22, #f0f6fc);
+    --color-text-muted: light-dark(#4b5563, #9ea7b3);
+    --color-accent: light-dark(#d9480f, #ff6b35);
+    --color-accent-hover: light-dark(#b83b0a, #ff8559);
+    --color-accent-text: light-dark(#ffffff, #0d1117);
+    --color-border: light-dark(#8c959f, #6e7681);
+    --color-border-subtle: light-dark(#d0d7de, #30363d);
+    --color-focus: light-dark(#0969da, #58a6ff);
+    --color-error: light-dark(#cf222e, #ff7b72);
 
     /* Токени бейджів складності (Варіант 8) */
-    --badge-easy-bg: #dafbe1;
-    --badge-easy-text: #116329;
-    --badge-medium-bg: #fff8c5;
-    --badge-medium-text: #7d4e00;
-    --badge-hard-bg: #ffebe9;
-    --badge-hard-text: #a40e26;
+    --badge-easy-bg: light-dark(#dafbe1, #132e1d);
+    --badge-easy-text: light-dark(#116329, #56d364);
+    --badge-medium-bg: light-dark(#fff8c5, #342608);
+    --badge-medium-text: light-dark(#7d4e00, #e3b341);
+    --badge-hard-bg: light-dark(#ffebe9, #3b1219);
+    --badge-hard-text: light-dark(#a40e26, #ffa198);
 
     /* Токени типографіки */
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Шкала відступів */
+    /* Плинна шкала відступів (clamp: rem + vw) */
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
-    --space-m: 1rem;
-    --space-l: 1.75rem;
-    --space-xl: 2.5rem;
+    --space-m: clamp(0.75rem, 0.6rem + 0.6vw, 1rem);
+    --space-l: clamp(1rem, 0.7rem + 1.4vw, 1.75rem);
+    --space-xl: clamp(1.5rem, 1rem + 2.2vw, 2.5rem);
 
     /* Радіуси та тіні */
     --radius-s: 6px;
     --radius-m: 12px;
     --radius-pill: 999px;
-    --shadow-card: 0 2px 8px rgb(22 27 34 / 0.07);
-  }
-
-  /* Темна тема за системним налаштуванням */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-bg: #0d1117;
-      --color-surface: #161b22;
-      --color-surface-alt: #21262d;
-      --color-text: #f0f6fc;
-      --color-text-muted: #9ea7b3;
-      --color-accent: #ff6b35;
-      --color-accent-hover: #ff8559;
-      --color-accent-text: #0d1117;
-      --color-border: #6e7681;
-      --color-border-subtle: #30363d;
-      --color-focus: #58a6ff;
-      --color-error: #ff7b72;
-
-      --badge-easy-bg: #132e1d;
-      --badge-easy-text: #56d364;
-      --badge-medium-bg: #342608;
-      --badge-medium-text: #e3b341;
-      --badge-hard-bg: #3b1219;
-      --badge-hard-text: #ffa198;
-
-      --shadow-card: 0 4px 12px rgb(0 0 0 / 0.4);
-    }
+    --shadow-card: 0 2px 8px light-dark(rgb(22 27 34 / 0.07), rgb(0 0 0 / 0.4));
   }
 
   body {
@@ -129,16 +111,16 @@
   }
 
   h1 {
-    font-size: 1.85rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
   }
 
   h2 {
-    font-size: 1.45rem;
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem);
     margin-block-start: var(--space-l);
   }
 
   h3 {
-    font-size: 1.2rem;
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
   }
 
   p {
@@ -150,8 +132,10 @@
     text-underline-offset: 0.2em;
   }
 
-  a:hover {
-    color: var(--color-accent-hover);
+  @media (hover: hover) {
+    a:hover {
+      color: var(--color-accent-hover);
+    }
   }
 
   :focus-visible {
@@ -313,7 +297,7 @@
     grid-area: footer;
   }
 
-  /* --- 3.1. Шапка, навігація та пошук (Flexbox) --- */
+  /* --- 3.1. Шапка, навігація (popover на вузькому екрані) та пошук --- */
   .site-header {
     display: flex;
     flex-wrap: wrap;
@@ -341,6 +325,28 @@
     margin-block-end: 0;
   }
 
+  .site-header__menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-s);
+    border: 1.5px solid var(--color-border);
+    background-color: var(--color-surface-alt);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .main-nav[popover] {
+    margin: 0;
+    inset: 0 0 auto auto;
+    inline-size: min(20rem, 100%);
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0 0 0 var(--radius-m);
+  }
+
   .main-nav__list {
     display: flex;
     flex-wrap: wrap;
@@ -352,7 +358,8 @@
   }
 
   .main-nav__link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: var(--space-xs) var(--space-m);
     border-radius: var(--radius-pill);
     text-decoration: none;
@@ -360,14 +367,36 @@
     border: 1px solid transparent;
   }
 
-  .main-nav__link:hover {
-    background-color: var(--color-surface-alt);
+  @media (hover: hover) {
+    .main-nav__link:hover {
+      background-color: var(--color-surface-alt);
+    }
   }
 
   .main-nav__link[aria-current="page"] {
     background-color: var(--color-accent);
     color: var(--color-accent-text);
     font-weight: 700;
+  }
+
+  @media (width >= 40rem) {
+    .site-header__menu-button {
+      display: none;
+    }
+
+    .main-nav[popover] {
+      display: block;
+      position: static;
+      inline-size: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .main-nav__list {
+      display: flex;
+      flex-wrap: wrap;
+    }
   }
 
   /* Пошук у шапці, притиснутий до кінця рядка */
@@ -458,12 +487,16 @@
 
   .chips {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block-end: var(--space-xs);
+    -webkit-overflow-scrolling: touch;
     gap: var(--space-s);
   }
 
   .chip {
     position: relative;
+    flex: none;
     display: inline-flex;
     align-items: center;
     padding: var(--space-xs) var(--space-m);
@@ -476,8 +509,17 @@
     user-select: none;
   }
 
-  .chip:hover {
-    border-color: var(--color-accent);
+  @media (width >= 40rem) {
+    .chips {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  @media (hover: hover) {
+    .chip:hover {
+      border-color: var(--color-accent);
+    }
   }
 
   .chip__input {
@@ -505,7 +547,7 @@
     margin: 0;
   }
 
-  /* --- 3.4. Сітка каталогу та підсітка карток (CSS Grid + Subgrid) --- */
+  /* --- 3.4. Сітка каталогу, контейнерні запити та підсітка карток --- */
   .exercise-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
@@ -534,6 +576,10 @@
     text-align: center;
     color: var(--color-text-muted);
     font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
   }
 
   /* Структурні псевдокласи у сітковому контексті */
@@ -545,7 +591,12 @@
     max-inline-size: 34rem;
   }
 
-  /* Підсітка на 2 рівнях вкладеності (li -> article) для 4 блоків картки */
+  /* Підсітка на 2 рівнях вкладеності (li -> article) + контейнер для картки */
+  .exercise-item,
+  .related__item {
+    container: card / inline-size;
+  }
+
   .exercise-item {
     display: grid;
     grid-row: span 4;
@@ -567,6 +618,12 @@
     box-shadow: var(--shadow-card);
   }
 
+  @media (hover: hover) {
+    .exercise-card:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
   .card-header {
     display: flex;
     flex-direction: column;
@@ -576,7 +633,7 @@
   }
 
   .exercise-card__title {
-    font-size: 1.3rem;
+    font-size: clamp(1.05rem, 0.9rem + 1.2cqi, 1.35rem);
     margin-block-end: 0;
     overflow-wrap: anywhere;
   }
@@ -586,9 +643,11 @@
     color: var(--color-text);
   }
 
-  .exercise-card__title a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
+  @media (hover: hover) {
+    .exercise-card__title a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
   }
 
   .exercise-card__badges {
@@ -620,6 +679,34 @@
   .exercise-card__desc {
     margin-block-end: 0;
     overflow-wrap: anywhere;
+  }
+
+  /* Компактний варіант картки для вузького контейнера (< 15rem) */
+  @container card (width < 15rem) {
+    .exercise-card {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      column-gap: var(--space-s);
+      padding: var(--space-s);
+    }
+
+    .exercise-card__media {
+      grid-row: 1 / -1;
+      grid-column: 1;
+    }
+
+    .exercise-card__media img {
+      aspect-ratio: 1;
+    }
+
+    .exercise-card > :not(.exercise-card__media) {
+      grid-column: 2;
+    }
+
+    .exercise-card__desc,
+    .exercise-card__full-desc,
+    .exercise-card__caption {
+      display: none;
+    }
   }
 
   /* Нижня частина картки у 4-му рядку підсітки */
@@ -682,7 +769,7 @@
     color: var(--badge-hard-text);
   }
 
-  /* --- 3.5. Сторінка деталей засобами CSS Grid --- */
+  /* --- 3.5. Сторінка деталей + бічна колонка "Схожі позиції" --- */
   .exercise-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -726,6 +813,33 @@
 
   .details-hero__specs h2 {
     margin-block-start: 0;
+  }
+
+  @media (width >= 64rem) {
+    .page--details {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      grid-template-areas:
+        "header header"
+        "breadcrumbs breadcrumbs"
+        "main related"
+        "footer footer";
+    }
+
+    .related {
+      grid-area: related;
+      align-self: start;
+      padding-block: var(--space-l);
+      padding-inline-end: var(--space-m);
+    }
+  }
+
+  .related__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
 
   /* Список визначень як сітка 2 стовпців: назва - значення */
@@ -900,9 +1014,11 @@
     color: var(--color-accent-text);
   }
 
-  .button--primary:hover {
-    background-color: var(--color-accent-hover);
-    color: var(--color-accent-text);
+  @media (hover: hover) {
+    .button--primary:hover {
+      background-color: var(--color-accent-hover);
+      color: var(--color-accent-text);
+    }
   }
 
   .button--secondary {
@@ -911,8 +1027,10 @@
     border-color: var(--color-border);
   }
 
-  .button--secondary:hover {
-    background-color: var(--color-surface-alt);
+  @media (hover: hover) {
+    .button--secondary:hover {
+      background-color: var(--color-surface-alt);
+    }
   }
 
   /* --- 3.7. Підвал сайту (Flexbox) --- */
@@ -939,20 +1057,8 @@
     flex-direction: column;
     gap: var(--space-xs);
   }
-}
 
-/* ==========================================================================
-   4. ШАР UTILITIES: Допоміжні класи
-   ========================================================================== */
-@layer utilities {
-  .text-muted {
-    color: var(--color-text-muted);
-  }
-}
-/* ==========================================================================
-   Доповнення для ЛР №8: живий лічильник, стани ARIA та динамічні блоки
-   ========================================================================== */
-@layer components {
+  /* --- 3.8. Доповнення для ЛР №8: живий лічильник, стани ARIA, динамічні блоки --- */
   .exercise-card__title mark {
     background-color: var(--color-accent);
     color: var(--color-accent-text);
@@ -964,13 +1070,6 @@
     margin-block-end: var(--space-m);
     font-weight: 600;
     color: var(--color-text-muted);
-  }
-
-  .exercise-list__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-m);
   }
 
   .section-stats {
@@ -995,7 +1094,7 @@
     padding: var(--space-m);
     display: flex;
     flex-direction: column-reverse;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
   }
 
   .stats-grid__item dt {
@@ -1009,7 +1108,7 @@
     font-weight: 700;
     color: var(--color-text);
   }
-  
+
   .favorites-counter {
     margin: 0;
     padding: var(--space-xs) var(--space-m);
@@ -1098,7 +1197,7 @@
   }
 
   .form__error {
-    margin-block-start: var(--space-2xs);
+    margin-block-start: var(--space-xs);
     margin-block-end: 0;
     font-size: 0.875rem;
     font-weight: 600;
@@ -1134,7 +1233,7 @@
     padding-inline-start: var(--space-l);
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
   }
 
   .error-summary__link {
@@ -1181,117 +1280,203 @@
     border-radius: var(--radius-s);
     background-color: var(--color-surface-alt);
     color: var(--color-text);
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.85rem;
     overflow-x: auto;
     white-space: pre-wrap;
     word-break: break-word;
   }
+
   .skeleton-card {
-  min-height: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.skeleton-line,
-.skeleton-media {
-  border-radius: 8px;
-  background: linear-gradient(90deg, #232730 25%, #2f3542 50%, #232730 75%);
-  background-size: 200% 100%;
-  animation: skeleton-pulse 1.4s ease-in-out infinite;
-}
-
-.skeleton-title {
-  height: 24px;
-  width: 70%;
-}
-
-.skeleton-media {
-  height: 180px;
-  width: 100%;
-}
-
-.skeleton-line {
-  height: 14px;
-  width: 100%;
-}
-
-.skeleton-short {
-  width: 55%;
-}
-
-@keyframes skeleton-pulse {
-  0% {
-    background-position: 200% 0;
+    min-block-size: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  100% {
-    background-position: -200% 0;
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
   .skeleton-line,
   .skeleton-media {
-    animation: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #232730 25%, #2f3542 50%, #232730 75%);
+    background-size: 200% 100%;
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
   }
-}
+
+  .skeleton-title {
+    block-size: 24px;
+    inline-size: 70%;
+  }
+
+  .skeleton-media {
+    block-size: 180px;
+    inline-size: 100%;
+  }
+
+  .skeleton-line {
+    block-size: 14px;
+    inline-size: 100%;
+  }
+
+  .skeleton-short {
+    inline-size: 55%;
+  }
+
+  @keyframes skeleton-pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-line,
+    .skeleton-media {
+      animation: none;
+    }
+  }
+
+  /* --- 3.9. Спосіб введення: цілі натискання --- */
+  @media (pointer: coarse) {
+    .chip,
+    .main-nav__link,
+    .exercise-card__actions .button,
+    #pagination a,
+    #pagination span[aria-current="page"] {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  /* --- 3.10. Пагінація каталогу --- */
+  #pagination {
+    margin-block-start: var(--space-xl);
+    display: flex;
+    justify-content: center;
+  }
+
+  #pagination ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  #pagination a,
+  #pagination span[aria-current="page"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.85rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border-subtle);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  #pagination a {
+    color: inherit;
+    background-color: var(--color-surface-alt);
+  }
+
+  @media (hover: hover) {
+    #pagination a:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  #pagination span[aria-current="page"] {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+    /* --- 3.11. Адаптивна таблиця програми за рівнями (Варіант 8) --- */
+  .program-table thead {
+    display: none;
+  }
+
+  .program-table tr {
+    display: block;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-s);
+    margin-block-end: var(--space-m);
+    padding: var(--space-s);
+    background-color: var(--color-surface);
+  }
+
+  .program-table th[scope="row"],
+  .program-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    border: 0;
+    padding: var(--space-xs) var(--space-s);
+    text-align: end;
+  }
+
+  .program-table th[scope="row"] {
+    font-size: 1rem;
+    border-block-end: 1px solid var(--color-border-subtle);
+    padding-block-end: var(--space-s);
+    margin-block-end: var(--space-xs);
+    text-align: start;
+  }
+
+  .program-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-align: start;
+  }
+
+  @media (width >= 40rem) {
+    .program-table thead {
+      display: table-header-group;
+    }
+
+    .program-table tr {
+      display: table-row;
+      border: 0;
+      margin-block-end: 0;
+      padding: 0;
+    }
+
+    .program-table th[scope="row"],
+    .program-table td {
+      display: table-cell;
+      border: 1px solid var(--color-border-subtle);
+      padding: var(--space-s) var(--space-m);
+    }
+
+    .program-table th[scope="row"] {
+      border-block-end: 1px solid var(--color-border-subtle);
+      margin-block-end: 0;
+    }
+
+    .program-table td::before {
+      content: none;
+    }
+  }
 
 }
 
+/* ==========================================================================
+   4. ШАР UTILITIES: Допоміжні класи
+   ========================================================================== */
 @layer utilities {
+  .text-muted {
+    color: var(--color-text-muted);
+  }
+
   [hidden] {
     display: none;
   }
-}
-
-/* Пагінація каталогу */
-#pagination {
-  margin-top: 2rem;
-  display: flex;
-  justify-content: center;
-}
-
-#pagination ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-#pagination a,
-#pagination span[aria-current="page"] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  padding: 0 0.85rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-#pagination a {
-  color: inherit;
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
-#pagination a:hover,
-#pagination a:focus-visible {
-  background-color: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-#pagination span[aria-current="page"] {
-  background-color: #f97316; /* під твій помаранчевий акцент */
-  border-color: #f97316;
-  color: #111827;
-  font-weight: 700;
 }
