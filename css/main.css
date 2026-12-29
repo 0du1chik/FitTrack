@@ -7,13 +7,10 @@
                      схожі позиції стають у вузьку бічну колонку.
    ========================================================================== */
 
-/* ==========================================================================
-   Оголошення порядку каскадних шарів
-   ========================================================================== */
 @layer reset, base, components, utilities;
 
 /* ==========================================================================
-   1. ШАР RESET: Скидання стилів браузера та базові налаштування коробки
+   1. ШАР RESET
    ========================================================================== */
 @layer reset {
   *,
@@ -48,13 +45,12 @@
 }
 
 /* ==========================================================================
-   2. ШАР BASE: Дизайн-токени (light-dark), типографіка, таблиці, списки
+   2. ШАР BASE
    ========================================================================== */
 @layer base {
   :root {
     color-scheme: light dark;
 
-    /* Кольорові токени через light-dark() (без окремого prefers-color-scheme) */
     --color-bg: light-dark(#f6f7f9, #0d1117);
     --color-surface: light-dark(#ffffff, #161b22);
     --color-surface-alt: light-dark(#eef1f5, #21262d);
@@ -68,7 +64,6 @@
     --color-focus: light-dark(#0969da, #58a6ff);
     --color-error: light-dark(#cf222e, #ff7b72);
 
-    /* Токени бейджів складності (Варіант 8) */
     --badge-easy-bg: light-dark(#dafbe1, #132e1d);
     --badge-easy-text: light-dark(#116329, #56d364);
     --badge-medium-bg: light-dark(#fff8c5, #342608);
@@ -76,19 +71,16 @@
     --badge-hard-bg: light-dark(#ffebe9, #3b1219);
     --badge-hard-text: light-dark(#a40e26, #ffa198);
 
-    /* Токени типографіки */
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Плинна шкала відступів (clamp: rem + vw) */
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
     --space-m: clamp(0.75rem, 0.6rem + 0.6vw, 1rem);
     --space-l: clamp(1rem, 0.7rem + 1.4vw, 1.75rem);
     --space-xl: clamp(1.5rem, 1rem + 2.2vw, 2.5rem);
 
-    /* Радіуси та тіні */
     --radius-s: 6px;
     --radius-m: 12px;
     --radius-pill: 999px;
@@ -149,7 +141,6 @@
     margin-block: var(--space-l);
   }
 
-  /* Оформлення таблиць (таблична семантика збережена без Grid) */
   table {
     inline-size: 100%;
     border-collapse: collapse;
@@ -187,7 +178,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Список визначень */
   dl {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-subtle);
@@ -206,7 +196,6 @@
     margin-inline-start: 0;
   }
 
-  /* Блоки частих запитань <details> */
   details {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-subtle);
@@ -252,10 +241,9 @@
 }
 
 /* ==========================================================================
-   3. ШАР COMPONENTS: Компоненти за методологією BEM, Flexbox та CSS Grid
+   3. ШАР COMPONENTS
    ========================================================================== */
 @layer components {
-  /* --- 3.0. Каркас сторінок засобами CSS Grid з іменованими областями --- */
   .page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -282,6 +270,44 @@
 
   .breadcrumbs {
     grid-area: breadcrumbs;
+    inline-size: 100%;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: var(--space-m) var(--space-m) 0;
+    min-block-size: 2.75rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: "/";
+    margin-inline-end: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+
+  #breadcrumb-current {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .main-content {
@@ -297,7 +323,6 @@
     grid-area: footer;
   }
 
-  /* --- 3.1. Шапка, навігація (popover на вузькому екрані) та пошук --- */
   .site-header {
     display: flex;
     flex-wrap: wrap;
@@ -399,7 +424,6 @@
     }
   }
 
-  /* Пошук у шапці, притиснутий до кінця рядка */
   .site-header__search {
     display: flex;
     flex-wrap: wrap;
@@ -418,44 +442,11 @@
     max-inline-size: 14rem;
   }
 
-  /* --- 3.2. Хлібні крихти (Flexbox) --- */
-  .breadcrumbs {
-    inline-size: 100%;
-    max-inline-size: 72rem;
-    margin-inline: auto;
-    padding: var(--space-m) var(--space-m) 0;
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-  }
-
-  .breadcrumbs__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .breadcrumbs__item {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .breadcrumbs__item + .breadcrumbs__item::before {
-    content: "/";
-    margin-inline-end: var(--space-xs);
-    color: var(--color-text-muted);
-  }
-
-  /* Обмеження довжини рядка для читабельності */
   .prose-block p,
   .prose-block li {
     max-inline-size: 65ch;
   }
 
-  /* --- 3.3. Панель фільтрів і чипи категорій (Flexbox) --- */
   .filter-form {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-subtle);
@@ -547,7 +538,6 @@
     margin: 0;
   }
 
-  /* --- 3.4. Сітка каталогу, контейнерні запити та підсітка карток --- */
   .exercise-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
@@ -557,7 +547,6 @@
     margin: 0;
   }
 
-  /* Декоративний псевдоелемент сітки на всю ширину без зсуву карток */
   .exercise-list::before {
     content: "";
     grid-column: 1 / -1;
@@ -566,7 +555,6 @@
     background: linear-gradient(90deg, var(--color-accent), transparent);
   }
 
-  /* Порожній стан каталогу займає всю ширину сітки */
   .exercise-list__empty {
     grid-column: 1 / -1;
     background-color: var(--color-surface);
@@ -582,7 +570,6 @@
     gap: var(--space-m);
   }
 
-  /* Структурні псевдокласи у сітковому контексті */
   .exercise-list:has(.exercise-list__empty) {
     border-color: var(--color-accent);
   }
@@ -591,7 +578,6 @@
     max-inline-size: 34rem;
   }
 
-  /* Підсітка на 2 рівнях вкладеності (li -> article) + контейнер для картки */
   .exercise-item,
   .related__item {
     container: card / inline-size;
@@ -661,7 +647,6 @@
     margin: 0;
   }
 
-  /* Єдині пропорції зображень 4 / 3 для Варіанту 8 */
   .exercise-card__media img {
     inline-size: 100%;
     aspect-ratio: 4 / 3;
@@ -681,7 +666,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* Компактний варіант картки для вузького контейнера (< 15rem) */
   @container card (width < 17rem) {
     .exercise-card {
       grid-template-columns: 4.5rem minmax(0, 1fr);
@@ -710,12 +694,11 @@
     .exercise-card__caption,
     .exercise-card__badges,
     .exercise-card__actions,
-    .exercise-card__date{
+    .exercise-card__date {
       display: none;
     }
   }
 
-  /* Нижня частина картки у 4-му рядку підсітки */
   .exercise-card__footer {
     align-self: end;
     padding-block-start: var(--space-m);
@@ -744,7 +727,6 @@
     border-radius: var(--radius-s);
   }
 
-  /* Бейджі категорії та 3 рівнів складності (Варіант 8) */
   .badge {
     display: inline-block;
     padding: 0.2rem 0.65rem;
@@ -775,7 +757,7 @@
     color: var(--badge-hard-text);
   }
 
-  /* --- 3.5. Сторінка деталей + бічна колонка "Схожі позиції" --- */
+  /* --- 3.5. Сторінка деталей + захист від CLS --- */
   .exercise-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -811,6 +793,16 @@
   .details-hero__media {
     min-inline-size: 0;
     margin: 0;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-surface-alt);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  .details-hero__media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
   }
 
   .details-hero__specs {
@@ -838,7 +830,26 @@
     margin-inline: auto;
     padding: 0 var(--space-m) var(--space-l);
   }
-  
+
+  /* Резервування місця до рендеру через JS (фікс CLS) */
+  #details-container {
+    min-block-size: 55rem;
+  }
+
+  #reviews-container {
+    min-block-size: 9.5rem;
+  }
+
+  #related-exercises {
+    min-block-size: 31.25rem;
+  }
+
+  @media (width >= 48rem) {
+    #details-container {
+      min-block-size: 42rem;
+    }
+  }
+
   .section-admin-list {
     min-inline-size: 0;
   }
@@ -852,7 +863,6 @@
   .data-table {
     min-inline-size: 32rem;
   }
-
 
   @media (width >= 64rem) {
     .page--details {
@@ -872,7 +882,6 @@
     }
   }
 
-
   .related__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
@@ -882,7 +891,6 @@
     margin: 0;
   }
 
-  /* Список визначень як сітка 2 стовпців: назва - значення */
   .specs-list {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -905,7 +913,7 @@
     padding-block-end: 0;
   }
 
-  /* --- 3.6. Форми засобами CSS Grid + Flexbox для кнопок і перемикачів --- */
+  /* --- 3.6. Форми --- */
   .form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -946,7 +954,6 @@
     min-inline-size: 0;
   }
 
-  /* Поля, що займають всю ширину форми */
   .form__field-group--full,
   .form__fieldset--full,
   .form__actions {
@@ -991,7 +998,6 @@
     margin-block-start: var(--space-xs);
   }
 
-  /* Група радіокнопок оцінки в рядок (Flexbox) */
   .form__radio-row {
     grid-column: 1 / -1;
     display: flex;
@@ -1015,7 +1021,6 @@
     flex: none;
   }
 
-  /* Група кнопок у рядок із перенесенням (Flexbox) */
   .form__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1031,7 +1036,6 @@
     gap: var(--space-s);
   }
 
-  /* Кнопки */
   .button {
     display: inline-flex;
     align-items: center;
@@ -1073,7 +1077,7 @@
     }
   }
 
-  /* --- 3.7. Підвал сайту (Flexbox) --- */
+  /* --- 3.7. Підвал --- */
   .site-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1098,7 +1102,7 @@
     gap: var(--space-xs);
   }
 
-  /* --- 3.8. Доповнення для ЛР №8: живий лічильник, стани ARIA, динамічні блоки --- */
+  /* --- 3.8. Стани, статистика, скелетон --- */
   .exercise-card__title mark {
     background-color: var(--color-accent);
     color: var(--color-accent-text);
@@ -1377,7 +1381,7 @@
     }
   }
 
-  /* --- 3.9. Спосіб введення: цілі натискання --- */
+  /* --- 3.9. Спосіб введення --- */
   @media (pointer: coarse) {
     .chip,
     .main-nav__link,
@@ -1388,7 +1392,7 @@
     }
   }
 
-  /* --- 3.10. Пагінація каталогу --- */
+  /* --- 3.10. Пагінація --- */
   #pagination {
     margin-block-start: var(--space-xl);
     display: flex;
@@ -1437,7 +1441,8 @@
     color: var(--color-accent-text);
     font-weight: 700;
   }
-    /* --- 3.11. Адаптивна таблиця програми за рівнями (Варіант 8) --- */
+
+  /* --- 3.11. Адаптивна таблиця програми --- */
   .program-table thead {
     display: none;
   }
@@ -1505,11 +1510,10 @@
       content: none;
     }
   }
-
 }
 
 /* ==========================================================================
-   4. ШАР UTILITIES: Допоміжні класи
+   4. ШАР UTILITIES
    ========================================================================== */
 @layer utilities {
   .text-muted {

@@ -19,6 +19,7 @@ export function createCard(
   item: Exercise,
   template: HTMLTemplateElement,
   query = '',
+  isLcpCandidate = false,
 ): HTMLLIElement {
   const fragment = document.importNode(template.content, true);
   const listItem = requireElement('.exercise-item', HTMLLIElement, fragment);
@@ -58,7 +59,8 @@ export function createCard(
   image.src = buildImagePath(item.id, 640);
   image.width = 640;
   image.height = 480;
-  image.loading = 'lazy';
+  image.loading = isLcpCandidate ? 'eager' : 'lazy';
+  image.fetchPriority = isLcpCandidate ? 'high' : 'auto';
   image.alt = item.imageAlt;
   image.title = item.imageCaption;
 

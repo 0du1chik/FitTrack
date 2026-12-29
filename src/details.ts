@@ -51,13 +51,76 @@ export function renderNotFound(
   container.replaceChildren(box);
 }
 
+const SITE_ORIGIN = 'https://0du1chik.github.io/fittrack';
+
+function setMetaTag(attrName: 'name' | 'property', key: string, content: string): void {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attrName}="${key}"]`);
+  if (tag === null) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, key);
+    document.head.append(tag);
+  }
+  tag.content = content;
+}
+
+function updatePageMeta(item: Exercise): void {
+  const pageUrl = `${SITE_ORIGIN}/details.html?id=${encodeURIComponent(item.id)}`;
+  const imageUrl = `${SITE_ORIGIN}/${buildImagePath(item.id, 640)}`;
+  const pageTitle = `${item.title} — FitTrack`;
+
+  document.title = pageTitle;
+  setMetaTag('name', 'description', item.shortDesc);
+  setMetaTag('property', 'og:title', pageTitle);
+  setMetaTag('property', 'og:description', item.shortDesc);
+  setMetaTag('property', 'og:url', pageUrl);
+  setMetaTag('property', 'og:image', imageUrl);
+
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonical === null) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.append(canonical);
+  }
+  canonical.href = pageUrl;
+}
+
+function injectExerciseJsonLd(item: Exercise): void {
+  const existing = document.head.querySelector<HTMLScriptElement>(
+    'script[data-ld="exercise"]',
+  );
+  existing?.remove();
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: item.title,
+    description: item.shortDesc,
+    image: `${SITE_ORIGIN}/${buildImagePath(item.id, 640)}`,
+    url: `${SITE_ORIGIN}/details.html?id=${encodeURIComponent(item.id)}`,
+    step: [
+      {
+        '@type': 'HowToStep',
+        name: 'Техніка виконання',
+        text: item.description,
+      },
+    ],
+  };
+
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.dataset.ld = 'exercise';
+  script.textContent = JSON.stringify(schema);
+  document.head.append(script);
+}
+
 export function renderExerciseDetails(
   item: Exercise,
   container: HTMLElement,
   breadcrumbCategory: HTMLElement | null,
   breadcrumbCurrent: HTMLElement | null,
 ): void {
-  document.title = `${item.title} — FitTrack`;
+  updatePageMeta(item);
+  injectExerciseJsonLd(item);
   if (breadcrumbCategory !== null) {
     breadcrumbCategory.textContent = item.categoryLabel;
   }
@@ -102,6 +165,7 @@ export function renderExerciseDetails(
   img.width = 640;
   img.height = 480;
   img.setAttribute('fetchpriority', 'high');
+  img.decoding = 'async';
 
   picture.append(wideSource, narrowSource, img);
 
