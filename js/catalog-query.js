@@ -26,7 +26,7 @@ export function readCatalogQuery(params) {
     const difficulty = params.get('difficulty') ?? '';
     const sort = params.get('sort') ?? '';
     return {
-        query: params.get('q') ?? DEFAULT_QUERY.query,
+        query: params.get('query') ?? DEFAULT_QUERY.query,
         category: isMuscleGroupFilter(category) ? category : DEFAULT_QUERY.category,
         difficulty: isDifficultyFilter(difficulty) ? difficulty : DEFAULT_QUERY.difficulty,
         sort: isSortKey(sort) ? sort : DEFAULT_QUERY.sort,

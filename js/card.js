@@ -7,7 +7,7 @@ const DIFFICULTY_CLASSES = {
     medium: 'badge--medium',
     hard: 'badge--hard',
 };
-export function createCard(item, template, query = '') {
+export function createCard(item, template, query = '', isLcpCandidate = false) {
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.exercise-item', HTMLLIElement, fragment);
     const card = requireElement('.exercise-card', HTMLElement, listItem);
@@ -40,7 +40,8 @@ export function createCard(item, template, query = '') {
     image.src = buildImagePath(item.id, 640);
     image.width = 640;
     image.height = 480;
-    image.loading = 'lazy';
+    image.loading = isLcpCandidate ? 'eager' : 'lazy';
+    image.fetchPriority = isLcpCandidate ? 'high' : 'auto';
     image.alt = item.imageAlt;
     image.title = item.imageCaption;
     const caption = requireElement('.exercise-card__caption', HTMLElement, card);

@@ -35,8 +35,61 @@ export function renderNotFound(container, breadcrumbCurrent) {
     box.append(heading, text, backLink);
     container.replaceChildren(box);
 }
+const SITE_ORIGIN = 'https://0du1chik.github.io/fittrack';
+function setMetaTag(attrName, key, content) {
+    let tag = document.head.querySelector(`meta[${attrName}="${key}"]`);
+    if (tag === null) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attrName, key);
+        document.head.append(tag);
+    }
+    tag.content = content;
+}
+function updatePageMeta(item) {
+    const pageUrl = `${SITE_ORIGIN}/details.html?id=${encodeURIComponent(item.id)}`;
+    const imageUrl = `${SITE_ORIGIN}/${buildImagePath(item.id, 640)}`;
+    const pageTitle = `${item.title} — FitTrack`;
+    document.title = pageTitle;
+    setMetaTag('name', 'description', item.shortDesc);
+    setMetaTag('property', 'og:title', pageTitle);
+    setMetaTag('property', 'og:description', item.shortDesc);
+    setMetaTag('property', 'og:url', pageUrl);
+    setMetaTag('property', 'og:image', imageUrl);
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical === null) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.append(canonical);
+    }
+    canonical.href = pageUrl;
+}
+function injectExerciseJsonLd(item) {
+    const existing = document.head.querySelector('script[data-ld="exercise"]');
+    existing?.remove();
+    const schema = {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: item.title,
+        description: item.shortDesc,
+        image: `${SITE_ORIGIN}/${buildImagePath(item.id, 640)}`,
+        url: `${SITE_ORIGIN}/details.html?id=${encodeURIComponent(item.id)}`,
+        step: [
+            {
+                '@type': 'HowToStep',
+                name: 'Техніка виконання',
+                text: item.description,
+            },
+        ],
+    };
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.dataset.ld = 'exercise';
+    script.textContent = JSON.stringify(schema);
+    document.head.append(script);
+}
 export function renderExerciseDetails(item, container, breadcrumbCategory, breadcrumbCurrent) {
-    document.title = `${item.title} — FitTrack`;
+    updatePageMeta(item);
+    injectExerciseJsonLd(item);
     if (breadcrumbCategory !== null) {
         breadcrumbCategory.textContent = item.categoryLabel;
     }
@@ -73,6 +126,7 @@ export function renderExerciseDetails(item, container, breadcrumbCategory, bread
     img.width = 640;
     img.height = 480;
     img.setAttribute('fetchpriority', 'high');
+    img.decoding = 'async';
     picture.append(wideSource, narrowSource, img);
     const figcaption = document.createElement('figcaption');
     figcaption.className = 'exercise-card__caption';
