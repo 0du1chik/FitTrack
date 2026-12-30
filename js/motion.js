@@ -11,7 +11,11 @@ export async function updateWithTransition(update) {
         return;
     }
     const transition = document.startViewTransition(update);
-    await transition.finished;
+    try {
+        await transition.finished;
+    }
+    catch {
+    }
 }
 export function setTransitionName(image, id) {
     image.style.viewTransitionName = `item-${CSS.escape(id)}`;

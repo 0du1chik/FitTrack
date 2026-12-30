@@ -15,7 +15,10 @@ export async function updateWithTransition(update: () => void): Promise<void> {
     return;
   }
   const transition = document.startViewTransition(update);
-  await transition.finished;
+  try {
+    await transition.finished;
+  } catch {
+  }
 }
 
 export function setTransitionName(image: HTMLImageElement, id: string): void {
