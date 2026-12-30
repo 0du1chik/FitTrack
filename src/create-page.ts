@@ -3,7 +3,10 @@ import { createService } from './create-service.js';
 import { requireElement } from './dom.js';
 import { setPending } from './form-state.js';
 import { describeError } from './load-state.js';
+import { initThemeSwitcher } from './theme.js';
 import type { NewExercise } from './types/exercise.js';
+
+initThemeSwitcher();
 
 const form = requireElement('#create-form', HTMLFormElement);
 const statusEl = requireElement('#form-status', HTMLElement);

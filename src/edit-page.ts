@@ -6,7 +6,10 @@ import { setPending } from './form-state.js';
 import { diffItem, isEmptyPatch } from './item-diff.js';
 import { describeError } from './load-state.js';
 import { retry } from './retry.js';
+import { initThemeSwitcher } from './theme.js';
 import type { Exercise, NewExercise } from './types/exercise.js';
+
+initThemeSwitcher();
 
 const form = requireElement('#exercise-edit-form', HTMLFormElement);
 const statusEl = requireElement('#form-status', HTMLElement);
