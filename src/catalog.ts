@@ -67,7 +67,7 @@ export function renderCatalog(
     return 0;
   }
 
-  const cards = items.map((item) => createCard(item, template, query));
+  const cards = items.map((item, index) => createCard(item, template, query, index < 3, index));
   listElement.replaceChildren(...cards);
   return cards.length;
 }

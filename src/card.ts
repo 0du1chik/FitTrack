@@ -20,11 +20,14 @@ export function createCard(
   template: HTMLTemplateElement,
   query = '',
   isLcpCandidate = false,
+  index = 0,
 ): HTMLLIElement {
   const fragment = document.importNode(template.content, true);
   const listItem = requireElement('.exercise-item', HTMLLIElement, fragment);
   const card = requireElement('.exercise-card', HTMLElement, listItem);
-
+  
+  listItem.style.setProperty('--index', String(Math.min(index, 8)));
+  
   card.dataset.id = item.id;
   card.dataset.available = String(item.isAvailable);
 
