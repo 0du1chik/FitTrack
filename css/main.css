@@ -101,6 +101,12 @@
       --duration-slow: 0ms;
       --stagger-step: 0ms;
     }
+    
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
   }
 
   body {
@@ -718,6 +724,7 @@
     grid-row: span 4;
     grid-template-rows: subgrid;
     min-inline-size: 0;
+    view-transition-name: match-element;
   }
   
   @keyframes card-in {

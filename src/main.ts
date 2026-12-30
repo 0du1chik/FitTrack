@@ -14,6 +14,7 @@ import { readNotice } from './notice.js';
 import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { retry } from './retry.js';
 import { type CatalogQuery, DEFAULT_QUERY } from './types/catalog-query.js';
+import { updateWithTransition } from './motion.js';
 
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);
@@ -100,8 +101,10 @@ async function loadCatalog(
       updateUrl(currentQuery, 'replace');
     }
 
+  await updateWithTransition(() => {
     renderCatalogState(target, toListState(pageResult.data), query.query);
     renderPagination(pagination, pageResult, currentQuery);
+  });
 
     if (focusHeading) {
       catalogHeading.focus();
