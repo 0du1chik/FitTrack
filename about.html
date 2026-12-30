@@ -22,30 +22,10 @@
   }
   </style>
   <title>Про проєкт — FitTrack</title>
+  <!-- include: theme-script.html -->
 </head>
 <body class="page">
-
-  <header id="site-header" class="site-header">
-    <div class="brand">
-      <p class="brand__title">FitTrack — Довідник силових вправ</p>
-    </div>
-
-    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
-    <nav id="site-nav" class="main-nav" popover aria-label="Основна навігація">
-      <ul class="main-nav__list">
-        <li class="main-nav__item"><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="about.html" aria-current="page">Про проєкт</a></li>
-        <li class="main-nav__item"><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
-      </ul>
-    </nav>
-
-    <form action="index.html" method="get" class="site-header__search">
-      <label class="form__label" for="header-search">Пошук:</label>
-      <input class="site-header__search-input" type="search" id="header-search" name="q" placeholder="Назва вправи...">
-      <button class="button button--primary button--small" type="submit">Знайти</button>
-    </form>
-  </header>
-
+<!-- include: site-header.html -->
   <main id="main-content" class="main-content prose-block">
 
     <section aria-labelledby="about-heading">
@@ -112,14 +92,7 @@
     </section>
 
   </main>
-
-  <footer id="contacts" class="site-footer">
-    <div class="site-footer__meta">
-      <p>&copy; <time datetime="2026">2026</time> FitTrack. Лабораторна робота №16. Всі права захищено.</p>
-    </div>
-    <p><a href="admin.html">Панель адміністрування</a></p>
-  </footer>
-
+  <!-- include: site-footer.html -->
   <script type="module" src="/src/theme-page.ts"></script>
 </body>
 </html>

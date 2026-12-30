@@ -16,24 +16,11 @@
   }
   </style>
   <title>Адміністрування каталогу | FitTrack</title>
+  <!-- include: theme-script.html -->
 </head>
 <body class="page">
 
-  <header id="site-header" class="site-header">
-    <div class="brand">
-      <p class="brand__title">FitTrack — Довідник силових вправ</p>
-      <p class="brand__subtitle">Платформа для планування тренувань, аналізу техніки та прогресу навантажень.</p>
-    </div>
-
-    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
-    <nav id="site-nav" aria-label="Основна навігація" class="main-nav" popover>
-      <ul class="main-nav__list">
-        <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
-        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
-        <li><a class="main-nav__link" href="admin.html" aria-current="page">Адміністрування</a></li>
-      </ul>
-    </nav>
-  </header>
+<!-- include: site-header.html -->
 
   <main id="main-content" class="main-content">
 
@@ -281,10 +268,8 @@
 
   </main>
 
-  <footer id="contacts" class="site-footer">
-    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №16. Всі права захищено.</small></p>
-  </footer>
+  <!-- include: site-footer.html -->
 
-  <script type="module" src="js/create-page.js"></script>
+  <script type="module" src="src/create-page.ts"></script>
 </body>
 </html>

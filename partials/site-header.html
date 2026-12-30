@@ -1,0 +1,32 @@
+  <header id="site-header" class="site-header">
+    <div class="brand">
+      <h1 class="brand__title">FitTrack — Довідник силових вправ</h1>
+      <p class="brand__subtitle">Платформа для планування тренувань, аналізу техніки та прогресу навантажень.</p>
+    </div>
+
+    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
+    <nav id="site-nav" aria-label="Основна навігація" class="main-nav" popover>
+      <ul class="main-nav__list">
+        <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
+        <li><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
+      </ul>
+    </nav>
+
+    <p id="favorites-counter" class="favorites-counter" aria-live="polite">У вибраному 0 вправ</p>
+    <fieldset class="theme-switcher" data-theme-switcher>
+      <legend>Тема</legend>
+      <label>
+        <input type="radio" name="theme" value="system" checked />
+        <span>Як у системі</span>
+      </label>
+      <label>
+        <input type="radio" name="theme" value="light" />
+        <span>Світла</span>
+      </label>
+      <label>
+        <input type="radio" name="theme" value="dark" />
+        <span>Темна</span>
+      </label>
+    </fieldset>
+  </header>

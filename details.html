@@ -14,14 +14,7 @@
 
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/main.css">
-  <script>
-    try {
-      const theme = localStorage.getItem('fittrack:theme:v1');
-      if (theme === 'light' || theme === 'dark') {
-        document.documentElement.dataset.theme = theme;
-      }
-    } catch {}
-  </script>
+  <!-- include: theme-script.html -->
 
   <style>
   @media (prefers-reduced-motion: no-preference) {
@@ -35,35 +28,7 @@
 
 <body class="page page--with-breadcrumbs page--details">
 
-  <header id="site-header" class="site-header">
-    <div class="brand">
-      <p class="brand__title">FitTrack — Довідник силових вправ</p>
-      <p class="brand__subtitle">Детальний розбір техніки та біомеханіки рухів.</p>
-    </div>
-    <button class="site-header__menu-button" type="button" popovertarget="site-nav">Меню</button>
-    <nav id="site-nav" aria-label="Основна навігація" class="main-nav" popover>
-      <ul class="main-nav__list">
-        <li><a class="main-nav__link" href="index.html">Каталог вправ</a></li>
-        <li><a class="main-nav__link" href="about.html">Про проєкт</a></li>
-        <li><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
-      </ul>
-    </nav>
-    <fieldset class="theme-switcher" data-theme-switcher>
-      <legend>Тема</legend>
-      <label>
-        <input type="radio" name="theme" value="system" checked />
-        <span>Як у системі</span>
-      </label>
-      <label>
-        <input type="radio" name="theme" value="light" />
-        <span>Світла</span>
-      </label>
-      <label>
-        <input type="radio" name="theme" value="dark" />
-        <span>Темна</span>
-      </label>
-    </fieldset>
-  </header>
+  <!-- include: site-header.html -->
 
   <nav aria-label="Хлібні крихти" class="breadcrumbs">
     <ol class="breadcrumbs__list">
@@ -181,10 +146,7 @@
     <ul id="related-exercises" class="related__list"></ul>
   </aside>
 
-  <footer class="site-footer">
-    <p><a href="index.html">← Повернутися до загального каталогу вправ</a></p>
-    <p class="copyright"><small>© 2026 FitTrack. Лабораторна робота №16.</small></p>
-  </footer>
+<!-- include: site-footer.html -->
 
   <template id="exercise-card-template">
     <li class="exercise-item related__item">
@@ -225,6 +187,6 @@
     </li>
   </template>
 
-  <script type="module" src="js/details-page.js"></script>
+  <script type="module" src="src/details-page.ts"></script>
 </body>
 </html>
