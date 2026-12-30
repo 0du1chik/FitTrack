@@ -7,6 +7,7 @@ import {
   CARD_SIZES,
   IMAGE_WIDTHS,
 } from './images.js';
+import { setTransitionName } from './motion.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -66,7 +67,8 @@ export function createCard(
   image.fetchPriority = isLcpCandidate ? 'high' : 'auto';
   image.alt = item.imageAlt;
   image.title = item.imageCaption;
-
+  
+  setTransitionName(image, item.id);
   const caption = requireElement('.exercise-card__caption', HTMLElement, card);
   caption.textContent = item.imageCaption;
 

@@ -2,6 +2,7 @@ import { requireElement } from './dom.js';
 import { buildDetailsUrl, formatDate, formatNumber } from './format.js';
 import { createHighlightedText } from './highlight.js';
 import { buildImagePath, buildSrcset, CARD_SIZES, IMAGE_WIDTHS, } from './images.js';
+import { setTransitionName } from './motion.js';
 const DIFFICULTY_CLASSES = {
     easy: 'badge--easy',
     medium: 'badge--medium',
@@ -45,6 +46,7 @@ export function createCard(item, template, query = '', isLcpCandidate = false, i
     image.fetchPriority = isLcpCandidate ? 'high' : 'auto';
     image.alt = item.imageAlt;
     image.title = item.imageCaption;
+    setTransitionName(image, item.id);
     const caption = requireElement('.exercise-card__caption', HTMLElement, card);
     caption.textContent = item.imageCaption;
     const shortDesc = requireElement('.exercise-card__desc', HTMLElement, card);

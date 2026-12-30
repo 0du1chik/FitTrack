@@ -1,5 +1,6 @@
 import { formatDate, formatNumber } from './format.js';
 import { buildImagePath, buildSrcset } from './images.js';
+import { setTransitionName } from './motion.js';
 const DIFFICULTY_CLASSES = {
     easy: 'badge--easy',
     medium: 'badge--medium',
@@ -127,6 +128,7 @@ export function renderExerciseDetails(item, container, breadcrumbCategory, bread
     img.height = 480;
     img.setAttribute('fetchpriority', 'high');
     img.decoding = 'async';
+    setTransitionName(img, item.id);
     picture.append(wideSource, narrowSource, img);
     const figcaption = document.createElement('figcaption');
     figcaption.className = 'exercise-card__caption';

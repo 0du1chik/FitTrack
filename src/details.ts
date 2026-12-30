@@ -1,5 +1,6 @@
 import { formatDate, formatNumber } from './format.js';
 import { buildImagePath, buildSrcset } from './images.js';
+import { setTransitionName } from './motion.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -166,6 +167,7 @@ export function renderExerciseDetails(
   img.height = 480;
   img.setAttribute('fetchpriority', 'high');
   img.decoding = 'async';
+  setTransitionName(img, item.id);
 
   picture.append(wideSource, narrowSource, img);
 
