@@ -20,7 +20,10 @@ import {
   saveFavorites,
   toggleFavorite,
 } from './storage.js';
+import { initThemeSwitcher } from './theme.js';
 import { type CatalogQuery, DEFAULT_QUERY } from './types/catalog-query.js';
+
+initThemeSwitcher();
 
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);

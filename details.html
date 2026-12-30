@@ -14,6 +14,15 @@
 
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/main.css">
+  <script>
+    try {
+      const theme = localStorage.getItem('fittrack:theme:v1');
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.theme = theme;
+      }
+    } catch {}
+  </script>
+
   <style>
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
@@ -39,6 +48,21 @@
         <li><a class="main-nav__link" href="admin.html">Адміністрування</a></li>
       </ul>
     </nav>
+    <fieldset class="theme-switcher" data-theme-switcher>
+      <legend>Тема</legend>
+      <label>
+        <input type="radio" name="theme" value="system" checked />
+        <span>Як у системі</span>
+      </label>
+      <label>
+        <input type="radio" name="theme" value="light" />
+        <span>Світла</span>
+      </label>
+      <label>
+        <input type="radio" name="theme" value="dark" />
+        <span>Темна</span>
+      </label>
+    </fieldset>
   </header>
 
   <nav aria-label="Хлібні крихти" class="breadcrumbs">

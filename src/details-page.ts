@@ -9,6 +9,9 @@ import { initFeedbackForm } from './feedback.js';
 import { withTimeout } from './latest-request.js';
 import { describeError } from './load-state.js';
 import { retry } from './retry.js';
+import { initThemeSwitcher } from './theme.js';
+
+initThemeSwitcher();
 
 function readItemId(search: string): string | null {
   return new URLSearchParams(search).get('id');
