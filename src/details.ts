@@ -1,6 +1,16 @@
 import { formatDate, formatNumber } from './format.js';
 import { buildImagePath, buildSrcset } from './images.js';
 import { setTransitionName } from './motion.js';
+import {
+  FAVORITES_KEY,
+  RECORDS_KEY,
+  loadFavorites,
+  loadRecords,
+  saveFavorites,
+  saveRecords,
+  setPersonalRecord,
+  toggleFavorite,
+} from './storage.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -8,6 +18,10 @@ const DIFFICULTY_CLASSES = {
   medium: 'badge--medium',
   hard: 'badge--hard',
 } as const satisfies Record<DifficultyLevel, string>;
+
+const SITE_ORIGIN = 'https://0du1chik.github.io/fittrack';
+
+let cleanupStorageListener: (() => void) | null = null;
 
 function createSpecRow(termText: string, valueNode: Node): HTMLDivElement {
   const row = document.createElement('div');
@@ -23,10 +37,20 @@ function createSpecRow(termText: string, valueNode: Node): HTMLDivElement {
   return row;
 }
 
+function updateFavoritesCounter(count: number): void {
+  const counter = document.querySelector<HTMLElement>('#favorites-counter, .favorites-counter');
+  if (counter !== null) {
+    counter.textContent = `У вибраному ${count} вправ`;
+  }
+}
+
 export function renderNotFound(
   container: HTMLElement,
   breadcrumbCurrent: HTMLElement | null,
 ): void {
+  cleanupStorageListener?.();
+  cleanupStorageListener = null;
+
   document.title = 'Позицію не знайдено — FitTrack';
   if (breadcrumbCurrent !== null) {
     breadcrumbCurrent.textContent = 'Позицію не знайдено';
@@ -51,8 +75,6 @@ export function renderNotFound(
   box.append(heading, text, backLink);
   container.replaceChildren(box);
 }
-
-const SITE_ORIGIN = 'https://0du1chik.github.io/fittrack';
 
 function setMetaTag(attrName: 'name' | 'property', key: string, content: string): void {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attrName}="${key}"]`);
@@ -120,6 +142,9 @@ export function renderExerciseDetails(
   breadcrumbCategory: HTMLElement | null,
   breadcrumbCurrent: HTMLElement | null,
 ): void {
+  cleanupStorageListener?.();
+  cleanupStorageListener = null;
+
   updatePageMeta(item);
   injectExerciseJsonLd(item);
   if (breadcrumbCategory !== null) {
@@ -128,6 +153,9 @@ export function renderExerciseDetails(
   if (breadcrumbCurrent !== null) {
     breadcrumbCurrent.textContent = item.title;
   }
+
+  let favorites = loadFavorites(window.localStorage);
+  updateFavoritesCounter(favorites.size);
 
   const article = document.createElement('article');
   article.className = 'exercise-details';
@@ -138,7 +166,36 @@ export function renderExerciseDetails(
   h1.textContent = `${item.title} (${item.code})`;
   const lead = document.createElement('p');
   lead.textContent = item.shortDesc;
-  header.append(h1, lead);
+
+  const favoriteBtn = document.createElement('button');
+  favoriteBtn.type = 'button';
+  favoriteBtn.className = 'button button--secondary';
+  const updateFavoriteButton = (): void => {
+    const isFav = favorites.has(item.id);
+    favoriteBtn.setAttribute('aria-pressed', String(isFav));
+    favoriteBtn.textContent = isFav ? 'У вибраному' : 'У вибране';
+  };
+  updateFavoriteButton();
+
+  const favStatus = document.createElement('p');
+  favStatus.className = 'text-muted';
+  favStatus.setAttribute('role', 'status');
+  favStatus.hidden = true;
+
+  favoriteBtn.addEventListener('click', () => {
+    favorites = toggleFavorite(favorites, item.id);
+    const saved = saveFavorites(window.localStorage, favorites);
+    updateFavoriteButton();
+    updateFavoritesCounter(favorites.size);
+    if (!saved) {
+      favStatus.textContent = 'Не вдалося зберегти вибране в сховищі браузера.';
+      favStatus.hidden = false;
+    } else {
+      favStatus.hidden = true;
+    }
+  });
+
+  header.append(h1, lead, favoriteBtn, favStatus);
 
   const hero = document.createElement('div');
   hero.className = 'details-hero';
@@ -291,6 +348,85 @@ export function renderExerciseDetails(
   table.append(caption, thead, tbody);
   tableSection.append(tableHeading, table);
 
+  // Особистий рекорд (Варіант 8)
+  const recordSection = document.createElement('section');
+  recordSection.className = 'prose-block';
+
+  const recordHeading = document.createElement('h2');
+  recordHeading.textContent = 'Особистий рекорд';
+
+  const recordForm = document.createElement('form');
+  recordForm.className = 'record-form';
+
+  const recordLabel = document.createElement('label');
+  recordLabel.htmlFor = 'personal-record-input';
+  recordLabel.textContent = 'Ваш максимум повторень (ціле число від 1):';
+
+  const recordInput = document.createElement('input');
+  recordInput.id = 'personal-record-input';
+  recordInput.type = 'number';
+  recordInput.min = '1';
+  recordInput.step = '1';
+  recordInput.inputMode = 'numeric';
+
+  const currentRecord = loadRecords(window.localStorage).get(item.id);
+  if (currentRecord !== undefined) {
+    recordInput.value = String(currentRecord);
+  }
+
+  const recordSaveBtn = document.createElement('button');
+  recordSaveBtn.type = 'submit';
+  recordSaveBtn.className = 'button button--secondary';
+  recordSaveBtn.textContent = 'Зберегти рекорд';
+
+  const recordStatus = document.createElement('p');
+  recordStatus.className = 'text-muted';
+  recordStatus.setAttribute('role', 'status');
+  recordStatus.textContent =
+    currentRecord !== undefined
+      ? `Збережений рекорд: ${formatNumber(currentRecord)} повт.`
+      : 'Рекорд ще не встановлено.';
+
+  recordForm.addEventListener('submit', (event: SubmitEvent) => {
+    event.preventDefault();
+    const raw = recordInput.value.trim();
+    const parsed = Number(raw);
+
+    if (raw === '' || !Number.isInteger(parsed) || parsed < 1) {
+      recordStatus.textContent = 'Введіть ціле число повторень від 1.';
+      return;
+    }
+
+    const updated = setPersonalRecord(loadRecords(window.localStorage), item.id, parsed);
+    const saved = saveRecords(window.localStorage, updated);
+    recordStatus.textContent = saved
+      ? `Збережено новий рекорд: ${formatNumber(parsed)} повт.`
+      : 'Не вдалося зберегти рекорд у сховищі браузера.';
+  });
+
+  recordForm.append(recordLabel, recordInput, recordSaveBtn);
+  recordSection.append(recordHeading, recordForm, recordStatus);
+
+  const onStorage = (event: StorageEvent): void => {
+    if (event.key === FAVORITES_KEY) {
+      favorites = loadFavorites(window.localStorage);
+      updateFavoriteButton();
+      updateFavoritesCounter(favorites.size);
+    }
+    if (event.key === RECORDS_KEY) {
+      const next = loadRecords(window.localStorage).get(item.id);
+      recordInput.value = next !== undefined ? String(next) : '';
+      recordStatus.textContent =
+        next !== undefined
+          ? `Збережений рекорд: ${formatNumber(next)} повт.`
+          : 'Рекорд ще не встановлено.';
+    }
+  };
+  window.addEventListener('storage', onStorage);
+  cleanupStorageListener = () => {
+    window.removeEventListener('storage', onStorage);
+  };
+
   const backWrapper = document.createElement('p');
   const backLink = document.createElement('a');
   backLink.className = 'button button--secondary';
@@ -298,6 +434,6 @@ export function renderExerciseDetails(
   backLink.textContent = '← Повернутися до загального каталогу вправ';
   backWrapper.append(backLink);
 
-  article.append(header, hero, overviewSection, tableSection, backWrapper);
+  article.append(header, hero, overviewSection, tableSection, recordSection, backWrapper);
   container.replaceChildren(article);
 }

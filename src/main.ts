@@ -10,11 +10,17 @@ import type { ExerciseService } from './exercise-service.js';
 import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { createLatestRequest, withTimeout } from './latest-request.js';
 import { describeError, toListState } from './load-state.js';
+import { updateWithTransition } from './motion.js';
 import { readNotice } from './notice.js';
 import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { retry } from './retry.js';
+import {
+  FAVORITES_KEY,
+  loadFavorites,
+  saveFavorites,
+  toggleFavorite,
+} from './storage.js';
 import { type CatalogQuery, DEFAULT_QUERY } from './types/catalog-query.js';
-import { updateWithTransition } from './motion.js';
 
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);
@@ -50,6 +56,33 @@ const view: CatalogView = {
 const service: ExerciseService = createService(readDataSource(new URL(window.location.href)));
 const nextSignal = createLatestRequest();
 let currentQuery: CatalogQuery = DEFAULT_QUERY;
+let favorites: ReadonlySet<string> = loadFavorites(window.localStorage);
+
+function showStorageNotice(message: string): void {
+  if (noticeEl === null) {
+    return;
+  }
+  noticeEl.textContent = message;
+  noticeEl.hidden = false;
+}
+
+function updateFavoritesCounter(count: number): void {
+  if (counterElement === null) {
+    return;
+  }
+  counterElement.textContent = `У вибраному ${count} вправ`;
+}
+
+function syncFavoriteButtons(): void {
+  const buttons = list.querySelectorAll<HTMLButtonElement>('button[aria-pressed]');
+  for (const button of buttons) {
+    const card = button.closest<HTMLElement>('[data-id]');
+    const id = card?.dataset.id;
+    if (id !== undefined) {
+      button.setAttribute('aria-pressed', String(favorites.has(id)));
+    }
+  }
+}
 
 function showNoticeFromUrl(): void {
   const params = new URLSearchParams(window.location.search);
@@ -57,10 +90,7 @@ function showNoticeFromUrl(): void {
   if (notice === null) {
     return;
   }
-  if (noticeEl !== null) {
-    noticeEl.textContent = notice.message;
-    noticeEl.hidden = false;
-  }
+  showStorageNotice(notice.message);
   params.delete('notice');
   const nextSearch = params.toString();
   const cleanUrl = `${window.location.pathname}${nextSearch === '' ? '' : `?${nextSearch}`}${window.location.hash}`;
@@ -101,10 +131,11 @@ async function loadCatalog(
       updateUrl(currentQuery, 'replace');
     }
 
-  await updateWithTransition(() => {
-    renderCatalogState(target, toListState(pageResult.data), query.query);
-    renderPagination(pagination, pageResult, currentQuery);
-  });
+    await updateWithTransition(() => {
+      renderCatalogState(target, toListState(pageResult.data), query.query);
+      renderPagination(pagination, pageResult, currentQuery);
+      syncFavoriteButtons();
+    });
 
     if (focusHeading) {
       catalogHeading.focus();
@@ -178,7 +209,29 @@ window.addEventListener('popstate', () => {
 });
 
 list.addEventListener('click', (event: MouseEvent) => {
+  const target = event.target instanceof Element ? event.target.closest('button[aria-pressed]') : null;
+  const card = target?.closest<HTMLElement>('[data-id]');
+  const id = card?.dataset.id;
+
   handleCatalogClick(event, list, counterElement);
+
+  if (target !== null && id !== undefined) {
+    favorites = toggleFavorite(favorites, id);
+    const saved = saveFavorites(window.localStorage, favorites);
+    if (!saved) {
+      showStorageNotice('Не вдалося зберегти вибране в браузері.');
+    }
+    updateFavoritesCounter(favorites.size);
+  }
+});
+
+window.addEventListener('storage', (event: StorageEvent) => {
+  if (event.key !== FAVORITES_KEY) {
+    return;
+  }
+  favorites = loadFavorites(window.localStorage);
+  syncFavoriteButtons();
+  updateFavoritesCounter(favorites.size);
 });
 
 retryButton?.addEventListener('click', () => {
@@ -190,6 +243,7 @@ emptyResetButton?.addEventListener('click', () => {
   requestCatalog(DEFAULT_QUERY, 'push');
 });
 
+updateFavoritesCounter(favorites.size);
 showNoticeFromUrl();
 const initialQuery = readCatalogQuery(new URLSearchParams(window.location.search));
 fillFilterForm(form, initialQuery);
