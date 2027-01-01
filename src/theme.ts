@@ -5,6 +5,8 @@ import {
   parseTheme,
   saveTheme,
 } from './storage.js';
+import { readFavorites } from './favorites.js';
+import { formatFavoritesCounter } from './format.js';
 
 export function applyTheme(theme: ThemePreference): void {
   if (theme === 'light' || theme === 'dark') {
@@ -17,6 +19,10 @@ export function applyTheme(theme: ThemePreference): void {
 export function initThemeSwitcher(
   storage: Storage = window.localStorage,
 ): void {
+  const counterEl = document.querySelector<HTMLElement>('.favorites-counter');
+  if (counterEl !== null) {
+    counterEl.textContent = formatFavoritesCounter(readFavorites().size);
+  }
   const current = loadTheme(storage);
   applyTheme(current);
 

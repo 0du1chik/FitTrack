@@ -1,3 +1,4 @@
+import { toggleFavoriteId } from './favorites.js';
 import { formatFavoritesCounter } from './format.js';
 
 export const CARD_ACTIONS = ['favorite', 'toggle-description'] as const;
@@ -9,20 +10,24 @@ export function isCardAction(value: string | undefined): value is CardAction {
 
 function toggleFavorite(
   button: HTMLButtonElement,
-  listElement: HTMLElement,
+  card: Element,
   counterElement: HTMLElement | null,
 ): void {
+  const id =
+    card.getAttribute('data-id') ??
+    card.querySelector('a[href*="id="]')?.getAttribute('href') ??
+    '';
+
   const isPressed = button.getAttribute('aria-pressed') === 'true';
   const nextState = !isPressed;
 
   button.setAttribute('aria-pressed', String(nextState));
   button.textContent = nextState ? 'У вибраному' : 'У вибране';
 
-  if (counterElement !== null) {
-    const favoritesCount = listElement.querySelectorAll(
-      '[data-action="favorite"][aria-pressed="true"]',
-    ).length;
-    counterElement.textContent = formatFavoritesCounter(favoritesCount);
+  const favorites = id !== '' ? toggleFavoriteId(id) : null;
+
+  if (counterElement !== null && favorites !== null) {
+    counterElement.textContent = formatFavoritesCounter(favorites.size);
   }
 }
 
@@ -47,12 +52,11 @@ function runAction(
   action: CardAction,
   button: HTMLButtonElement,
   card: Element,
-  listElement: HTMLElement,
   counterElement: HTMLElement | null,
 ): void {
   switch (action) {
     case 'favorite':
-      toggleFavorite(button, listElement, counterElement);
+      toggleFavorite(button, card, counterElement);
       break;
     case 'toggle-description':
       toggleDescription(button, card);
@@ -84,5 +88,5 @@ export function handleCatalogClick(
     return;
   }
 
-  runAction(action, button, card, listElement, counterElement);
+  runAction(action, button, card, counterElement);
 }

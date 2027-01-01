@@ -1052,11 +1052,11 @@
   }
 
   #reviews-container {
-    min-block-size: 9.5rem;
+    min-block-size: 0;
   }
 
   #related-exercises {
-    min-block-size: 31.25rem;
+    min-block-size: 0;
   }
 
   @media (width >= 48rem) {
