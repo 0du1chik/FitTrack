@@ -74,5 +74,3 @@ export function initThemeSwitcher(
     syncInputs(nextTheme);
   });
 }
-const broken: number = 'oops';
-
