@@ -2,27 +2,61 @@ import { describe, expect, it } from 'vitest';
 import { includePartials, markCurrentPage } from '../../html-partials.js';
 
 describe('html-partials', () => {
-  it('marks the current page link with aria-current="page"', () => {
-    const html =
-      '<a class="main-nav__link" href="index.html">Каталог</a>' +
-      '<a class="main-nav__link" href="about.html">Про проєкт</a>';
-
+  it('marks only the link matching the current page', () => {
+    const html = `
+      <nav>
+        <a href="index.html">Каталог</a>
+        <a href="about.html">Про проєкт</a>
+      </nav>
+    `;
     const result = markCurrentPage(html, 'about.html');
-
-    expect(result).toContain('href="about.html" aria-current="page"');
-    expect(result).not.toContain('href="index.html" aria-current="page"');
+    expect(result).toContain('<a href="about.html" aria-current="page">');
+    expect(result).not.toContain('<a href="index.html" aria-current="page">');
   });
 
   it('replaces include directives and marks current page', () => {
-    const template = '<body><!-- include: site-header.html --></body>';
-    const partial = '<nav><a href="index.html">Головна</a></nav>';
+    const partials: Record<string, string> = {
+      'site-header.html':
+        '<header><a href="index.html">Каталог</a><a href="about.html">Про проєкт</a></header>',
+    };
 
-    const result = includePartials(template, 'index.html', (name) =>
-      name === 'site-header.html' ? partial : '',
-    );
+    const load = (name: string): string => {
+      const content = partials[name];
+      if (content === undefined) {
+        throw new Error(`ENOENT: ${name}`);
+      }
+      return content;
+    };
 
-    expect(result).toBe(
-      '<body><nav><a href="index.html" aria-current="page">Головна</a></nav></body>',
-    );
+    const page = '<body><!-- include: site-header.html --></body>';
+    const result = includePartials(page, 'index.html', load);
+    expect(result).toContain('<a href="index.html" aria-current="page">');
+    expect(result).not.toContain('<!-- include:');
   });
+
+  it('leaves page without directives unchanged', () => {
+    const page = '<main><p>Привіт</p></main>';
+    const result = includePartials(page, 'index.html', () => {
+      throw new Error('Should not be called');
+    });
+    expect(result).toBe(page);
+  });
+
+  it('throws when referenced partial is missing', () => {
+    const page = '<!-- include: missing.html -->';
+    expect(() =>
+      includePartials(page, 'index.html', () => {
+        throw new Error('ENOENT: missing.html');
+      }),
+    ).toThrow(/missing\.html/);
+  });
+
+  it.each(['../secret.html', 'sub/header.html', '/etc/passwd'])(
+    'does not include unsafe partial path %s',
+    (badName) => {
+      const page = `<!-- include: ${badName} -->`;
+      const result = includePartials(page, 'index.html', () => 'INJECTED');
+      expect(result).toBe(page);
+    },
+  );
 });
