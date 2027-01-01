@@ -18,6 +18,7 @@ export async function updateWithTransition(update: () => void): Promise<void> {
   try {
     await transition.finished;
   } catch {
+    // ігноруємо скасування анімації
   }
 }
 

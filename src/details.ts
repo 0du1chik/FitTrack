@@ -38,7 +38,9 @@ function createSpecRow(termText: string, valueNode: Node): HTMLDivElement {
 }
 
 function updateFavoritesCounter(count: number): void {
-  const counter = document.querySelector<HTMLElement>('#favorites-counter, .favorites-counter');
+  const counter = document.querySelector<HTMLElement>(
+    '#favorites-counter, .favorites-counter',
+  );
   if (counter !== null) {
     counter.textContent = `У вибраному ${count} вправ`;
   }
@@ -76,8 +78,14 @@ export function renderNotFound(
   container.replaceChildren(box);
 }
 
-function setMetaTag(attrName: 'name' | 'property', key: string, content: string): void {
-  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attrName}="${key}"]`);
+function setMetaTag(
+  attrName: 'name' | 'property',
+  key: string,
+  content: string,
+): void {
+  let tag = document.head.querySelector<HTMLMetaElement>(
+    `meta[${attrName}="${key}"]`,
+  );
   if (tag === null) {
     tag = document.createElement('meta');
     tag.setAttribute(attrName, key);
@@ -98,7 +106,9 @@ function updatePageMeta(item: Exercise): void {
   setMetaTag('property', 'og:url', pageUrl);
   setMetaTag('property', 'og:image', imageUrl);
 
-  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  let canonical = document.head.querySelector<HTMLLinkElement>(
+    'link[rel="canonical"]',
+  );
   if (canonical === null) {
     canonical = document.createElement('link');
     canonical.rel = 'canonical';
@@ -291,7 +301,8 @@ export function renderExerciseDetails(
   const table = document.createElement('table');
   table.className = 'program-table';
   const caption = document.createElement('caption');
-  caption.textContent = 'Рекомендований обсяг підходів та повторень залежно від підготовки спортсмена';
+  caption.textContent =
+    'Рекомендований обсяг підходів та повторень залежно від підготовки спортсмена';
 
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
@@ -397,7 +408,11 @@ export function renderExerciseDetails(
       return;
     }
 
-    const updated = setPersonalRecord(loadRecords(window.localStorage), item.id, parsed);
+    const updated = setPersonalRecord(
+      loadRecords(window.localStorage),
+      item.id,
+      parsed,
+    );
     const saved = saveRecords(window.localStorage, updated);
     recordStatus.textContent = saved
       ? `Збережено новий рекорд: ${formatNumber(parsed)} повт.`
@@ -434,6 +449,13 @@ export function renderExerciseDetails(
   backLink.textContent = '← Повернутися до загального каталогу вправ';
   backWrapper.append(backLink);
 
-  article.append(header, hero, overviewSection, tableSection, recordSection, backWrapper);
+  article.append(
+    header,
+    hero,
+    overviewSection,
+    tableSection,
+    recordSection,
+    backWrapper,
+  );
   container.replaceChildren(article);
 }

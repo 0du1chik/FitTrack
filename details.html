@@ -1,192 +1,427 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Детальний розбір техніки виконання вправи, задіяних груп м'язів та прогресії навантаження у довіднику FitTrack.">
-  <link rel="canonical" href="https://0du1chik.github.io/fittrack/details.html">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Детальний розбір техніки виконання вправи, задіяних груп м'язів та прогресії навантаження у довіднику FitTrack."
+    />
+    <link
+      rel="canonical"
+      href="https://0du1chik.github.io/fittrack/details.html"
+    />
 
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="Деталі вправи — FitTrack">
-  <meta property="og:description" content="Детальний розбір техніки виконання вправи, задіяних груп м'язів та прогресії навантаження.">
-  <meta property="og:url" content="https://0du1chik.github.io/fittrack/details.html">
-  <meta property="og:image" content="https://0du1chik.github.io/fittrack/images/squat-800.webp">
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Деталі вправи — FitTrack" />
+    <meta
+      property="og:description"
+      content="Детальний розбір техніки виконання вправи, задіяних груп м'язів та прогресії навантаження."
+    />
+    <meta
+      property="og:url"
+      content="https://0du1chik.github.io/fittrack/details.html"
+    />
+    <meta
+      property="og:image"
+      content="https://0du1chik.github.io/fittrack/images/squat-800.webp"
+    />
 
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="css/main.css">
-  <!-- include: theme-script.html -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/main.css" />
+    <!-- include: theme-script.html -->
 
-  <style>
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-  }
-  </style>
-  <title>Деталі вправи — FitTrack</title>
-</head>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <title>Деталі вправи — FitTrack</title>
+  </head>
 
-<body class="page page--with-breadcrumbs page--details">
+  <body class="page page--with-breadcrumbs page--details">
+    <!-- include: site-header.html -->
 
-  <!-- include: site-header.html -->
+    <nav aria-label="Хлібні крихти" class="breadcrumbs">
+      <ol class="breadcrumbs__list">
+        <li class="breadcrumbs__item">
+          <a href="index.html">Каталог вправ</a>
+        </li>
+        <li class="breadcrumbs__item" id="breadcrumb-category">Категорія</li>
+        <li
+          class="breadcrumbs__item"
+          id="breadcrumb-current"
+          aria-current="page"
+        >
+          Вправа
+        </li>
+      </ol>
+    </nav>
 
-  <nav aria-label="Хлібні крихти" class="breadcrumbs">
-    <ol class="breadcrumbs__list">
-      <li class="breadcrumbs__item"><a href="index.html">Каталог вправ</a></li>
-      <li class="breadcrumbs__item" id="breadcrumb-category">Категорія</li>
-      <li class="breadcrumbs__item" id="breadcrumb-current" aria-current="page">Вправа</li>
-    </ol>
-  </nav>
+    <main id="main-content" class="main-content">
+      <noscript>
+        <p class="noscript-banner">
+          Для завантаження параметрів вправи увімкніть JavaScript у браузері.
+        </p>
+      </noscript>
 
-  <main id="main-content" class="main-content">
+      <div id="details-container">
+        <h1>Деталі вправи</h1>
+      </div>
 
-    <noscript>
-      <p class="noscript-banner">Для завантаження параметрів вправи увімкніть JavaScript у браузері.</p>
-    </noscript>
+      <p id="details-status" role="status" aria-live="polite"></p>
+      <button
+        id="details-retry-btn"
+        class="button button--secondary"
+        type="button"
+        hidden
+      >
+        Спробувати ще раз
+      </button>
 
-    <div id="details-container">
-      <h1>Деталі вправи</h1>
-    </div>
+      <section id="reviews-section" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading">Відгуки про вправу</h2>
+        <div id="reviews-container"></div>
+      </section>
 
-    <p id="details-status" role="status" aria-live="polite"></p>
-    <button id="details-retry-btn" class="button button--secondary" type="button" hidden>Спробувати ще раз</button>
+      <section
+        id="feedback-section"
+        class="section-feedback"
+        aria-labelledby="feedback-heading"
+      >
+        <h2 id="feedback-heading">
+          Залишити відгук та записатися на відпрацювання техніки
+        </h2>
 
-    <section id="reviews-section" aria-labelledby="reviews-heading">
-      <h2 id="reviews-heading">Відгуки про вправу</h2>
-      <div id="reviews-container"></div>
-    </section>
+        <div
+          id="feedback-error-summary"
+          class="error-summary"
+          tabindex="-1"
+          hidden
+        ></div>
 
-    <section id="feedback-section" class="section-feedback" aria-labelledby="feedback-heading">
-      <h2 id="feedback-heading">Залишити відгук та записатися на відпрацювання техніки</h2>
+        <form
+          id="feedback-form"
+          action="details.html"
+          method="post"
+          class="admin-form"
+        >
+          <input type="hidden" name="exerciseId" />
 
-      <div id="feedback-error-summary" class="error-summary" tabindex="-1" hidden></div>
+          <div class="form-grid">
+            <p class="form__group">
+              <label class="form__label" for="fb-email"
+                >Електронна пошта:</label
+              >
+              <input
+                class="form__input"
+                type="email"
+                id="fb-email"
+                name="email"
+                required
+                data-required-message="Вкажіть вашу електронну пошту для зворотного зв’язку"
+                aria-describedby="fb-email-hint fb-email-error"
+              />
+              <span id="fb-email-hint" class="form__hint"
+                >Формат: athlete@example.com</span
+              >
+              <span
+                id="fb-email-error"
+                class="form__error"
+                data-error-for="email"
+              ></span>
+            </p>
 
-      <form id="feedback-form" action="details.html" method="post" class="admin-form">
-        <input type="hidden" name="exerciseId">
+            <p class="form__group">
+              <label class="form__label" for="fb-phone"
+                >Номер телефону (необов’язково):</label
+              >
+              <input
+                class="form__input"
+                type="tel"
+                id="fb-phone"
+                name="phone"
+                pattern="\+380\d{9}"
+                data-pattern-message="Введіть номер у міжнародному форматі +380XXXXXXXXX (12 цифр)"
+                aria-describedby="fb-phone-hint fb-phone-error"
+              />
+              <span id="fb-phone-hint" class="form__hint"
+                >Формат: +380501234567</span
+              >
+              <span
+                id="fb-phone-error"
+                class="form__error"
+                data-error-for="phone"
+              ></span>
+            </p>
 
-        <div class="form-grid">
-          <p class="form__group">
-            <label class="form__label" for="fb-email">Електронна пошта:</label>
-            <input class="form__input" type="email" id="fb-email" name="email" required
-                   data-required-message="Вкажіть вашу електронну пошту для зворотного зв’язку"
-                   aria-describedby="fb-email-hint fb-email-error">
-            <span id="fb-email-hint" class="form__hint">Формат: athlete@example.com</span>
-            <span id="fb-email-error" class="form__error" data-error-for="email"></span>
-          </p>
+            <fieldset
+              class="form__fieldset"
+              data-group="rating"
+              aria-describedby="fb-rating-error"
+            >
+              <legend class="form__legend">
+                Оцінка корисності інструкції:
+              </legend>
+              <div class="chips">
+                <label class="chip"
+                  ><input
+                    class="chip__input"
+                    type="radio"
+                    id="rate-1"
+                    name="rating"
+                    value="1"
+                  /><span>1</span></label
+                >
+                <label class="chip"
+                  ><input
+                    class="chip__input"
+                    type="radio"
+                    id="rate-2"
+                    name="rating"
+                    value="2"
+                  /><span>2</span></label
+                >
+                <label class="chip"
+                  ><input
+                    class="chip__input"
+                    type="radio"
+                    id="rate-3"
+                    name="rating"
+                    value="3"
+                  /><span>3</span></label
+                >
+                <label class="chip"
+                  ><input
+                    class="chip__input"
+                    type="radio"
+                    id="rate-4"
+                    name="rating"
+                    value="4"
+                  /><span>4</span></label
+                >
+                <label class="chip"
+                  ><input
+                    class="chip__input"
+                    type="radio"
+                    id="rate-5"
+                    name="rating"
+                    value="5"
+                  /><span>5</span></label
+                >
+              </div>
+              <span
+                id="fb-rating-error"
+                class="form__error"
+                data-error-for="rating"
+              ></span>
+            </fieldset>
 
-          <p class="form__group">
-            <label class="form__label" for="fb-phone">Номер телефону (необов’язково):</label>
-            <input class="form__input" type="tel" id="fb-phone" name="phone" pattern="\+380\d{9}"
-                   data-pattern-message="Введіть номер у міжнародному форматі +380XXXXXXXXX (12 цифр)"
-                   aria-describedby="fb-phone-hint fb-phone-error">
-            <span id="fb-phone-hint" class="form__hint">Формат: +380501234567</span>
-            <span id="fb-phone-error" class="form__error" data-error-for="phone"></span>
-          </p>
+            <p class="form__group">
+              <label class="form__label" for="fb-date"
+                >Бажана дата тренування:</label
+              >
+              <input
+                class="form__input"
+                type="date"
+                id="fb-date"
+                name="trainingDate"
+                required
+                aria-describedby="fb-date-hint fb-date-error"
+              />
+              <span id="fb-date-hint" class="form__hint"
+                >Дата має бути у майбутньому (починаючи із завтра)</span
+              >
+              <span
+                id="fb-date-error"
+                class="form__error"
+                data-error-for="trainingDate"
+              ></span>
+            </p>
 
-          <fieldset class="form__fieldset" data-group="rating" aria-describedby="fb-rating-error">
-            <legend class="form__legend">Оцінка корисності інструкції:</legend>
-            <div class="chips">
-              <label class="chip"><input class="chip__input" type="radio" id="rate-1" name="rating" value="1"><span>1</span></label>
-              <label class="chip"><input class="chip__input" type="radio" id="rate-2" name="rating" value="2"><span>2</span></label>
-              <label class="chip"><input class="chip__input" type="radio" id="rate-3" name="rating" value="3"><span>3</span></label>
-              <label class="chip"><input class="chip__input" type="radio" id="rate-4" name="rating" value="4"><span>4</span></label>
-              <label class="chip"><input class="chip__input" type="radio" id="rate-5" name="rating" value="5"><span>5</span></label>
+            <p class="form__group">
+              <label class="form__label" for="fb-time"
+                >Бажаний час тренування:</label
+              >
+              <input
+                class="form__input"
+                type="time"
+                id="fb-time"
+                name="trainingTime"
+                required
+                min="08:00"
+                max="21:00"
+                aria-describedby="fb-time-hint fb-time-error"
+              />
+              <span id="fb-time-hint" class="form__hint"
+                >Робочі години залу: з 08:00 до 21:00</span
+              >
+              <span
+                id="fb-time-error"
+                class="form__error"
+                data-error-for="trainingTime"
+              ></span>
+            </p>
+
+            <p class="form__group form__group--full">
+              <label class="form__label" for="fb-comment"
+                >Коментар або питання щодо техніки:</label
+              >
+              <textarea
+                class="form__textarea"
+                id="fb-comment"
+                name="comment"
+                rows="3"
+                required
+                minlength="10"
+                maxlength="500"
+                aria-describedby="fb-comment-hint fb-comment-error"
+              ></textarea>
+              <span id="fb-comment-hint" class="form__hint"
+                >Щонайменше 10 символів без урахування пробілів</span
+              >
+              <span
+                id="fb-comment-error"
+                class="form__error"
+                data-error-for="comment"
+              ></span>
+            </p>
+
+            <div class="form__group form__group--full">
+              <label class="checkbox">
+                <input
+                  type="checkbox"
+                  id="fb-consent"
+                  name="consent"
+                  required
+                  data-required-message="Підтвердіть згоду на обробку персональних даних та публікацію відгуку у довіднику FitTrack"
+                  aria-describedby="fb-consent-error"
+                />
+                <span
+                  >Погоджуюся на обробку персональних даних та публікацію
+                  відгуку у довіднику FitTrack</span
+                >
+              </label>
+              <span
+                id="fb-consent-error"
+                class="form__error"
+                data-error-for="consent"
+              ></span>
             </div>
-            <span id="fb-rating-error" class="form__error" data-error-for="rating"></span>
-          </fieldset>
-
-          <p class="form__group">
-            <label class="form__label" for="fb-date">Бажана дата тренування:</label>
-            <input class="form__input" type="date" id="fb-date" name="trainingDate" required
-                   aria-describedby="fb-date-hint fb-date-error">
-            <span id="fb-date-hint" class="form__hint">Дата має бути у майбутньому (починаючи із завтра)</span>
-            <span id="fb-date-error" class="form__error" data-error-for="trainingDate"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="fb-time">Бажаний час тренування:</label>
-            <input class="form__input" type="time" id="fb-time" name="trainingTime" required min="08:00" max="21:00"
-                   aria-describedby="fb-time-hint fb-time-error">
-            <span id="fb-time-hint" class="form__hint">Робочі години залу: з 08:00 до 21:00</span>
-            <span id="fb-time-error" class="form__error" data-error-for="trainingTime"></span>
-          </p>
-
-          <p class="form__group form__group--full">
-            <label class="form__label" for="fb-comment">Коментар або питання щодо техніки:</label>
-            <textarea class="form__textarea" id="fb-comment" name="comment" rows="3" required minlength="10" maxlength="500"
-                      aria-describedby="fb-comment-hint fb-comment-error"></textarea>
-            <span id="fb-comment-hint" class="form__hint">Щонайменше 10 символів без урахування пробілів</span>
-            <span id="fb-comment-error" class="form__error" data-error-for="comment"></span>
-          </p>
-
-          <div class="form__group form__group--full">
-            <label class="checkbox">
-              <input type="checkbox" id="fb-consent" name="consent" required
-                     data-required-message="Підтвердіть згоду на обробку персональних даних та публікацію відгуку у довіднику FitTrack"
-                     aria-describedby="fb-consent-error">
-              <span>Погоджуюся на обробку персональних даних та публікацію відгуку у довіднику FitTrack</span>
-            </label>
-            <span id="fb-consent-error" class="form__error" data-error-for="consent"></span>
           </div>
-        </div>
 
-        <div class="form__actions">
-          <button class="button button--primary" type="submit">Надіслати відгук і заявку</button>
-          <button class="button button--secondary" type="reset">Очистити</button>
-        </div>
-
-        <p id="feedback-success" class="form-success" aria-live="polite" hidden></p>
-      </form>
-    </section>
-
-  </main>
-
-  <aside id="related-section" class="related" aria-labelledby="related-heading">
-    <h2 id="related-heading">Схожі вправи</h2>
-    <ul id="related-exercises" class="related__list"></ul>
-  </aside>
-
-<!-- include: site-footer.html -->
-
-  <template id="exercise-card-template">
-    <li class="exercise-item related__item">
-      <article class="exercise-card">
-        <header class="card-header">
-          <h3 class="exercise-card__title">
-            <a class="exercise-card__title-link" href="details.html">Назва вправи</a>
-          </h3>
-          <div class="exercise-card__badges">
-            <span class="badge badge--category" data-field="category">Категорія</span>
-            <span class="badge" data-field="difficulty">Складність</span>
-            <span class="badge badge--unavailable" data-field="status" hidden>Недоступно</span>
+          <div class="form__actions">
+            <button class="button button--primary" type="submit">
+              Надіслати відгук і заявку
+            </button>
+            <button class="button button--secondary" type="reset">
+              Очистити
+            </button>
           </div>
-        </header>
 
-        <figure class="exercise-card__media">
-          <img class="exercise-card__image" src="images/squat-800.webp" alt="" width="400" height="300" loading="lazy" decoding="async">
-          <figcaption class="exercise-card__caption">Підпис зображення</figcaption>
-        </figure>
+          <p
+            id="feedback-success"
+            class="form-success"
+            aria-live="polite"
+            hidden
+          ></p>
+        </form>
+      </section>
+    </main>
 
-        <div class="exercise-card__body">
-          <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
-          <p class="exercise-card__full-desc" hidden>Повний опис техніки та біомеханіки.</p>
-        </div>
+    <aside
+      id="related-section"
+      class="related"
+      aria-labelledby="related-heading"
+    >
+      <h2 id="related-heading">Схожі вправи</h2>
+      <ul id="related-exercises" class="related__list"></ul>
+    </aside>
 
-        <footer class="card-footer">
-          <div class="card-meta">
-            <span>Обсяг: <data class="exercise-card__metric" value="0">0</data> <span data-field="unit">повт.</span></span>
-            <time class="exercise-card__date" datetime="2026-01-01">1 січня 2026 р.</time>
+    <!-- include: site-footer.html -->
+
+    <template id="exercise-card-template">
+      <li class="exercise-item related__item">
+        <article class="exercise-card">
+          <header class="card-header">
+            <h3 class="exercise-card__title">
+              <a class="exercise-card__title-link" href="details.html"
+                >Назва вправи</a
+              >
+            </h3>
+            <div class="exercise-card__badges">
+              <span class="badge badge--category" data-field="category"
+                >Категорія</span
+              >
+              <span class="badge" data-field="difficulty">Складність</span>
+              <span class="badge badge--unavailable" data-field="status" hidden
+                >Недоступно</span
+              >
+            </div>
+          </header>
+
+          <figure class="exercise-card__media">
+            <img
+              class="exercise-card__image"
+              src="images/squat-800.webp"
+              alt=""
+              width="400"
+              height="300"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="exercise-card__caption">
+              Підпис зображення
+            </figcaption>
+          </figure>
+
+          <div class="exercise-card__body">
+            <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
+            <p class="exercise-card__full-desc" hidden>
+              Повний опис техніки та біомеханіки.
+            </p>
           </div>
-          <div class="exercise-card__actions">
-            <button class="button button--secondary button--small" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
-            <button class="button button--secondary button--small" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
-          </div>
-          <a class="button button--secondary button--small exercise-card__details-link" href="details.html">Детальніше про вправу</a>
-        </footer>
-      </article>
-    </li>
-  </template>
 
-  <script type="module" src="src/details-page.ts"></script>
-</body>
+          <footer class="card-footer">
+            <div class="card-meta">
+              <span
+                >Обсяг: <data class="exercise-card__metric" value="0">0</data>
+                <span data-field="unit">повт.</span></span
+              >
+              <time class="exercise-card__date" datetime="2026-01-01"
+                >1 січня 2026 р.</time
+              >
+            </div>
+            <div class="exercise-card__actions">
+              <button
+                class="button button--secondary button--small"
+                type="button"
+                data-action="favorite"
+                aria-pressed="false"
+              >
+                У вибране
+              </button>
+              <button
+                class="button button--secondary button--small"
+                type="button"
+                data-action="toggle-description"
+                aria-expanded="false"
+              >
+                Показати опис
+              </button>
+            </div>
+            <a
+              class="button button--secondary button--small exercise-card__details-link"
+              href="details.html"
+              >Детальніше про вправу</a
+            >
+          </footer>
+        </article>
+      </li>
+    </template>
+
+    <script type="module" src="src/details-page.ts"></script>
+  </body>
 </html>

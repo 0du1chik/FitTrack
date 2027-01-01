@@ -53,7 +53,11 @@ export function renderCatalogState(
       if (view.emptyBox) view.emptyBox.hidden = true;
       if (view.errorBox) view.errorBox.hidden = true;
       renderCatalog(state.data, view.list, view.template);
-      renderStats(calculateStats(state.data), countByCategory(state.data), view.stats);
+      renderStats(
+        calculateStats(state.data),
+        countByCategory(state.data),
+        view.stats,
+      );
       view.status.textContent = formatFoundCounter(state.data.length);
       break;
 

@@ -26,12 +26,12 @@ function isSameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function copyField<K extends keyof NewExercise>(
+function copyField(
   patch: ExercisePatch,
   source: NewExercise,
-  key: K,
+  key: keyof NewExercise,
 ): void {
-  patch[key] = source[key];
+  Object.assign(patch, { [key]: source[key] });
 }
 
 export function diffItem(

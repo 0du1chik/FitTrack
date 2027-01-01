@@ -23,6 +23,11 @@ const itemId = params.get('id') ?? '';
 
 let originalItem: Exercise | null = null;
 
+function getText(data: FormData, key: string, fallback = ''): string {
+  const value = data.get(key);
+  return typeof value === 'string' ? value : fallback;
+}
+
 function fillEditForm(target: HTMLFormElement, item: Exercise): void {
   const setVal = (name: string, value: string): void => {
     const field = target.elements.namedItem(name);
@@ -67,12 +72,12 @@ function showNotFound(): void {
 }
 
 function readEditedItem(original: Exercise, data: FormData): NewExercise {
-  const title = String(data.get('title') ?? original.title).trim();
+  const title = getText(data, 'title', original.title).trim();
   const baseRepsRaw = Number(data.get('baseReps'));
-  const techniqueNotesRaw = String(data.get('techniqueNotes') ?? '').trim();
+  const techniqueNotesRaw = getText(data, 'techniqueNotes').trim();
 
   return {
-    code: String(data.get('code') ?? original.code).trim(),
+    code: getText(data, 'code', original.code).trim(),
     title,
     category: original.category,
     categoryLabel: original.categoryLabel,
@@ -81,11 +86,11 @@ function readEditedItem(original: Exercise, data: FormData): NewExercise {
     baseReps: Number.isFinite(baseRepsRaw) ? baseRepsRaw : original.baseReps,
     unit: original.unit,
     updatedAt: original.updatedAt,
-    image: String(data.get('image') ?? original.image).trim(),
-    imageAlt: String(data.get('imageAlt') ?? original.imageAlt).trim(),
-    imageCaption: String(data.get('imageCaption') ?? original.imageCaption).trim(),
-    shortDesc: String(data.get('shortDesc') ?? original.shortDesc).trim(),
-    description: String(data.get('description') ?? original.description).trim(),
+    image: getText(data, 'image', original.image).trim(),
+    imageAlt: getText(data, 'imageAlt', original.imageAlt).trim(),
+    imageCaption: getText(data, 'imageCaption', original.imageCaption).trim(),
+    shortDesc: getText(data, 'shortDesc', original.shortDesc).trim(),
+    description: getText(data, 'description', original.description).trim(),
     techniqueNotes: techniqueNotesRaw === '' ? null : techniqueNotesRaw,
     isAvailable: data.get('isAvailable') !== null,
     isBase: data.get('isBase') !== null,
@@ -102,7 +107,9 @@ async function init(): Promise<void> {
   setPending(form, statusEl, true, 'Завантаження…');
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timer = window.setTimeout(() => {
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
     try {
       originalItem = await retry(
         () => service.getItem(itemId, controller.signal),

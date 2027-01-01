@@ -25,7 +25,9 @@ export async function loadDetails(
   const item = itemResult.value;
   const sameCategory = await service.getItemsByCategory(item.category, signal);
   const related = sameCategory
-    .filter((other) => other.id !== item.id && other.difficulty !== item.difficulty)
+    .filter(
+      (other) => other.id !== item.id && other.difficulty !== item.difficulty,
+    )
     .slice(0, 3);
 
   return {

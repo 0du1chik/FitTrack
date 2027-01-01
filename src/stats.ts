@@ -31,7 +31,9 @@ export function renderStats(
     createStatItem('Знайдено вправ', integerFormatter.format(stats.total)),
     createStatItem(
       'Середній обсяг',
-      stats.averageReps === null ? '—' : `${decimalFormatter.format(stats.averageReps)} повт./сек.`,
+      stats.averageReps === null
+        ? '—'
+        : `${decimalFormatter.format(stats.averageReps)} повт./сек.`,
     ),
     createStatItem(
       'Мін. обсяг',
@@ -41,12 +43,17 @@ export function renderStats(
       'Макс. обсяг',
       stats.maxReps === null ? '—' : integerFormatter.format(stats.maxReps),
     ),
-    createStatItem('Доступно в залі', integerFormatter.format(stats.availableCount)),
+    createStatItem(
+      'Доступно в залі',
+      integerFormatter.format(stats.availableCount),
+    ),
   ];
 
   for (const catKey of MUSCLE_GROUPS) {
     const count = categoryCounts[catKey];
-    items.push(createStatItem(categoryLabel(catKey), integerFormatter.format(count)));
+    items.push(
+      createStatItem(categoryLabel(catKey), integerFormatter.format(count)),
+    );
   }
 
   container.replaceChildren(...items);

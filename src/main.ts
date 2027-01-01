@@ -35,7 +35,8 @@ const pagination = requireElement('#pagination', HTMLElement);
 
 const noticeEl = document.getElementById('page-notice');
 const favoritesCounter = document.querySelector('#favorites-counter');
-const counterElement = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
+const counterElement =
+  favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
 
 const emptyBox = document.getElementById('catalog-empty');
 const errorBox = document.getElementById('catalog-error');
@@ -43,7 +44,8 @@ const errorText = document.getElementById('catalog-error-text');
 const retryBtn = document.getElementById('catalog-retry-btn');
 const retryButton = retryBtn instanceof HTMLButtonElement ? retryBtn : null;
 const emptyResetBtn = document.getElementById('empty-reset-btn');
-const emptyResetButton = emptyResetBtn instanceof HTMLButtonElement ? emptyResetBtn : null;
+const emptyResetButton =
+  emptyResetBtn instanceof HTMLButtonElement ? emptyResetBtn : null;
 
 const view: CatalogView = {
   list,
@@ -56,10 +58,10 @@ const view: CatalogView = {
   retryButton,
 };
 
-const service: ExerciseService = createService(readDataSource(new URL(window.location.href)));
+const service = createService(readDataSource(new URL(window.location.href)));
 const nextSignal = createLatestRequest();
-let currentQuery: CatalogQuery = DEFAULT_QUERY;
-let favorites: ReadonlySet<string> = loadFavorites(window.localStorage);
+let currentQuery = DEFAULT_QUERY;
+let favorites = loadFavorites(window.localStorage);
 
 function showStorageNotice(message: string): void {
   if (noticeEl === null) {
@@ -77,7 +79,9 @@ function updateFavoritesCounter(count: number): void {
 }
 
 function syncFavoriteButtons(): void {
-  const buttons = list.querySelectorAll<HTMLButtonElement>('button[aria-pressed]');
+  const buttons = list.querySelectorAll<HTMLButtonElement>(
+    'button[aria-pressed]',
+  );
   for (const button of buttons) {
     const card = button.closest<HTMLElement>('[data-id]');
     const id = card?.dataset.id;
@@ -100,7 +104,10 @@ function showNoticeFromUrl(): void {
   window.history.replaceState(null, '', cleanUrl);
 }
 
-function updateUrl(query: CatalogQuery, mode: 'push' | 'replace' | 'none'): void {
+function updateUrl(
+  query: CatalogQuery,
+  mode: 'push' | 'replace' | 'none',
+): void {
   if (mode === 'none') {
     return;
   }
@@ -177,14 +184,18 @@ form.addEventListener('submit', (event: SubmitEvent) => {
 });
 
 form.addEventListener('input', (event: Event) => {
-  if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.name === 'query'
+  ) {
     debouncedSearch();
   }
 });
 
 form.addEventListener('change', (event: Event) => {
   if (
-    (event.target instanceof HTMLInputElement && event.target.type === 'radio') ||
+    (event.target instanceof HTMLInputElement &&
+      event.target.type === 'radio') ||
     event.target instanceof HTMLSelectElement
   ) {
     requestCatalog(readQueryFromForm(form), 'push');
@@ -206,13 +217,18 @@ pagination.addEventListener('click', (event: MouseEvent) => {
 });
 
 window.addEventListener('popstate', () => {
-  const queryFromUrl = readCatalogQuery(new URLSearchParams(window.location.search));
+  const queryFromUrl = readCatalogQuery(
+    new URLSearchParams(window.location.search),
+  );
   fillFilterForm(form, queryFromUrl);
   requestCatalog(queryFromUrl, 'none');
 });
 
 list.addEventListener('click', (event: MouseEvent) => {
-  const target = event.target instanceof Element ? event.target.closest('button[aria-pressed]') : null;
+  const target =
+    event.target instanceof Element
+      ? event.target.closest('button[aria-pressed]')
+      : null;
   const card = target?.closest<HTMLElement>('[data-id]');
   const id = card?.dataset.id;
 
@@ -248,6 +264,8 @@ emptyResetButton?.addEventListener('click', () => {
 
 updateFavoritesCounter(favorites.size);
 showNoticeFromUrl();
-const initialQuery = readCatalogQuery(new URLSearchParams(window.location.search));
+const initialQuery = readCatalogQuery(
+  new URLSearchParams(window.location.search),
+);
 fillFilterForm(form, initialQuery);
 requestCatalog(initialQuery, 'none');

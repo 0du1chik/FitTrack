@@ -10,12 +10,16 @@ export function readFilterState(data: FormData): FilterState {
 
   return {
     query: readText(data, 'query'),
-    category: isCategoryFilter(rawCategory) ? rawCategory : DEFAULT_STATE.category,
+    category: isCategoryFilter(rawCategory)
+      ? rawCategory
+      : DEFAULT_STATE.category,
     sort: isSortKey(rawSort) ? rawSort : DEFAULT_STATE.sort,
   };
 }
 
-export function readStateFromUrl(search: string = window.location.search): FilterState {
+export function readStateFromUrl(
+  search: string = window.location.search,
+): FilterState {
   const params = new URLSearchParams(search);
   const rawQuery = params.get('query');
   const rawCategory = params.get('category');
@@ -31,7 +35,10 @@ export function readStateFromUrl(search: string = window.location.search): Filte
   };
 }
 
-export function applyStateToForm(form: HTMLFormElement, state: FilterState): void {
+export function applyStateToForm(
+  form: HTMLFormElement,
+  state: FilterState,
+): void {
   const queryInput = form.elements.namedItem('query');
   if (queryInput instanceof HTMLInputElement) {
     queryInput.value = state.query;

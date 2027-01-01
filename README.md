@@ -27,3 +27,4 @@ FitTrack/
 ├── js/                     # Результат компіляції TypeScript (підключається в HTML)
 ├── package.json            # Залежності розробки та сценарії збирання
 └── tsconfig.json           # Конфігурація компілятора TypeScript
+```

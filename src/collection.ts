@@ -63,7 +63,9 @@ export function compareByRepsAsc(a: Exercise, b: Exercise): number {
 }
 
 export function compareByDateDesc(a: Exercise, b: Exercise): number {
-  return b.updatedAt.localeCompare(a.updatedAt) || collator.compare(a.title, b.title);
+  return (
+    b.updatedAt.localeCompare(a.updatedAt) || collator.compare(a.title, b.title)
+  );
 }
 
 const COMPARATORS = {

@@ -12,16 +12,25 @@ const form = requireElement('#create-form', HTMLFormElement);
 const statusEl = requireElement('#form-status', HTMLElement);
 const service = createService(readDataSource(new URL(window.location.href)));
 
+function getText(data: FormData, key: string, fallback = ''): string {
+  const value = data.get(key);
+  return typeof value === 'string' ? value : fallback;
+}
+
 function buildNewExercise(data: FormData): NewExercise {
-  const title = String(data.get('title') ?? '').trim();
-  const code = String(data.get('code') ?? '').trim() || `EX-${Date.now()}`;
-  const category = String(data.get('category') ?? 'legs') as NewExercise['category'];
-  const difficulty = String(data.get('difficulty') ?? 'medium') as NewExercise['difficulty'];
-  const unit = String(data.get('unit') ?? 'повт.') as NewExercise['unit'];
+  const title = getText(data, 'title');
+  const code = getText(data, 'code') || `EX-${Date.now()}`;
+  const category = getText(data, 'category', 'legs') as NewExercise['category'];
+  const difficulty = getText(
+    data,
+    'difficulty',
+    'medium',
+  ) as NewExercise['difficulty'];
+  const unit = getText(data, 'unit', 'повт.') as NewExercise['unit'];
   const baseReps = Number(data.get('baseReps') ?? 10);
-  const shortDesc = String(data.get('shortDesc') ?? '').trim();
-  const description = String(data.get('description') ?? '').trim();
-  const techniqueNotesRaw = String(data.get('techniqueNotes') ?? '').trim();
+  const shortDesc = getText(data, 'shortDesc').trim();
+  const description = getText(data, 'description').trim();
+  const techniqueNotesRaw = getText(data, 'techniqueNotes').trim();
 
   const categoryLabels: Record<NewExercise['category'], string> = {
     chest: 'Грудні',
@@ -48,9 +57,9 @@ function buildNewExercise(data: FormData): NewExercise {
     baseReps: Number.isFinite(baseReps) ? baseReps : 10,
     unit,
     updatedAt: new Date().toISOString().slice(0, 10),
-    image: String(data.get('image') ?? '').trim() || 'images/squat-800.webp',
-    imageAlt: String(data.get('imageAlt') ?? '').trim() || title,
-    imageCaption: String(data.get('imageCaption') ?? '').trim() || title,
+    image: getText(data, 'image').trim() || 'images/squat-800.webp',
+    imageAlt: getText(data, 'imageAlt').trim() || title,
+    imageCaption: getText(data, 'imageCaption').trim() || title,
     shortDesc,
     description,
     techniqueNotes: techniqueNotesRaw === '' ? null : techniqueNotesRaw,
@@ -60,7 +69,7 @@ function buildNewExercise(data: FormData): NewExercise {
   };
 }
 
-form.addEventListener('submit', async (event: SubmitEvent) => {
+async function handleSubmit(event: SubmitEvent): Promise<void> {
   event.preventDefault();
   if (!form.checkValidity()) {
     form.reportValidity();
@@ -82,4 +91,8 @@ form.addEventListener('submit', async (event: SubmitEvent) => {
   } finally {
     setPending(form, statusEl, false);
   }
+}
+
+form.addEventListener('submit', (event: SubmitEvent) => {
+  void handleSubmit(event);
 });

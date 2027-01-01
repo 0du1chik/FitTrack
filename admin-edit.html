@@ -1,199 +1,418 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Редагування вправи каталогу FitTrack за ідентифікатором позиції.">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="canonical" href="https://0du1chik.github.io/fittrack/admin-edit.html">
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="css/main.css">
-  <style>
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-  }
-  </style>
-  <title>Редагування вправи | FitTrack</title>
-  <!-- include: theme-script.html -->
-</head>
-<body class="page">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Редагування вправи каталогу FitTrack за ідентифікатором позиції."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="canonical"
+      href="https://0du1chik.github.io/fittrack/admin-edit.html"
+    />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/main.css" />
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <title>Редагування вправи | FitTrack</title>
+    <!-- include: theme-script.html -->
+  </head>
+  <body class="page">
+    <!-- include: site-header.html -->
 
-<!-- include: site-header.html -->
+    <main id="main-content" class="main-content">
+      <section id="edit-not-found" class="not-found-box" hidden>
+        <h1>Позицію для редагування не знайдено</h1>
+        <p class="text-muted">
+          Запитаної вправи немає в каталозі або в адресному рядку вказано
+          некоректний параметр id.
+        </p>
+        <a class="button button--primary" href="admin.html"
+          >← Повернутися до адміністрування</a
+        >
+      </section>
 
-  <main id="main-content" class="main-content">
+      <section
+        id="edit-section"
+        class="section-admin-form"
+        aria-labelledby="edit-exercise-heading"
+      >
+        <h1 id="edit-exercise-heading">Редагування вправи</h1>
+        <p
+          id="form-status"
+          class="form-status"
+          role="status"
+          aria-live="polite"
+        ></p>
 
-    <section id="edit-not-found" class="not-found-box" hidden>
-      <h1>Позицію для редагування не знайдено</h1>
-      <p class="text-muted">Запитаної вправи немає в каталозі або в адресному рядку вказано некоректний параметр id.</p>
-      <a class="button button--primary" href="admin.html">← Повернутися до адміністрування</a>
-    </section>
+        <div
+          id="edit-error-summary"
+          class="error-summary"
+          tabindex="-1"
+          hidden
+        ></div>
 
-    <section id="edit-section" class="section-admin-form" aria-labelledby="edit-exercise-heading">
-      <h1 id="edit-exercise-heading">Редагування вправи</h1>
-      <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <form
+          id="exercise-edit-form"
+          action="admin-edit.html"
+          method="post"
+          class="admin-form"
+        >
+          <input type="hidden" name="id" />
 
-      <div id="edit-error-summary" class="error-summary" tabindex="-1" hidden></div>
+          <div class="form-grid">
+            <p class="form__group">
+              <label class="form__label" for="edit-code">Код вправи:</label>
+              <input
+                class="form__input"
+                type="text"
+                id="edit-code"
+                name="code"
+                required
+                maxlength="6"
+                pattern="EX-\d{3}"
+                data-pattern-message="Дві великі латинські літери EX, дефіс і три цифри, наприклад EX-101"
+                aria-describedby="edit-code-hint edit-code-error"
+              />
+              <span id="edit-code-hint" class="form__hint">Формат: EX-101</span>
+              <span
+                id="edit-code-error"
+                class="form__error"
+                data-error-for="code"
+              ></span>
+            </p>
 
-      <form id="exercise-edit-form" action="admin-edit.html" method="post" class="admin-form">
-        <input type="hidden" name="id">
+            <p class="form__group">
+              <label class="form__label" for="edit-title">Назва вправи:</label>
+              <input
+                class="form__input"
+                type="text"
+                id="edit-title"
+                name="title"
+                required
+                minlength="3"
+                maxlength="90"
+                aria-describedby="edit-title-hint edit-title-error"
+              />
+              <span id="edit-title-hint" class="form__hint"
+                >Від 3 до 90 символів; має бути унікальною серед інших
+                вправ</span
+              >
+              <span
+                id="edit-title-error"
+                class="form__error"
+                data-error-for="title"
+              ></span>
+            </p>
 
-        <div class="form-grid">
-          <p class="form__group">
-            <label class="form__label" for="edit-code">Код вправи:</label>
-            <input class="form__input" type="text" id="edit-code" name="code" required maxlength="6" pattern="EX-\d{3}"
-                   data-pattern-message="Дві великі латинські літери EX, дефіс і три цифри, наприклад EX-101"
-                   aria-describedby="edit-code-hint edit-code-error">
-            <span id="edit-code-hint" class="form__hint">Формат: EX-101</span>
-            <span id="edit-code-error" class="form__error" data-error-for="code"></span>
-          </p>
+            <p class="form__group">
+              <label class="form__label" for="edit-category"
+                >Група м'язів (категорія):</label
+              >
+              <select
+                class="form__select"
+                id="edit-category"
+                name="category"
+                required
+                aria-describedby="edit-category-error"
+              >
+                <option value="">Оберіть категорію</option>
+                <option value="chest">Грудні</option>
+                <option value="back">Спина</option>
+                <option value="legs">Ноги</option>
+                <option value="shoulders">Плечі</option>
+                <option value="core">М'язи кору</option>
+                <option value="cardio">Кардіо</option>
+              </select>
+              <span
+                id="edit-category-error"
+                class="form__error"
+                data-error-for="category"
+              ></span>
+            </p>
 
-          <p class="form__group">
-            <label class="form__label" for="edit-title">Назва вправи:</label>
-            <input class="form__input" type="text" id="edit-title" name="title" required minlength="3" maxlength="90"
-                   aria-describedby="edit-title-hint edit-title-error">
-            <span id="edit-title-hint" class="form__hint">Від 3 до 90 символів; має бути унікальною серед інших вправ</span>
-            <span id="edit-title-error" class="form__error" data-error-for="title"></span>
-          </p>
+            <fieldset
+              class="form__fieldset"
+              data-group="difficulty"
+              aria-describedby="edit-difficulty-error"
+            >
+              <legend class="form__legend">Рівень складності:</legend>
+              <div class="chips">
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    id="edit-diff-easy"
+                    name="difficulty"
+                    value="easy"
+                  />
+                  <span>Початковий</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    id="edit-diff-medium"
+                    name="difficulty"
+                    value="medium"
+                  />
+                  <span>Середній</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    id="edit-diff-hard"
+                    name="difficulty"
+                    value="hard"
+                  />
+                  <span>Просунутий</span>
+                </label>
+              </div>
+              <span
+                id="edit-difficulty-error"
+                class="form__error"
+                data-error-for="difficulty"
+              ></span>
+            </fieldset>
 
-          <p class="form__group">
-            <label class="form__label" for="edit-category">Група м'язів (категорія):</label>
-            <select class="form__select" id="edit-category" name="category" required aria-describedby="edit-category-error">
-              <option value="">Оберіть категорію</option>
-              <option value="chest">Грудні</option>
-              <option value="back">Спина</option>
-              <option value="legs">Ноги</option>
-              <option value="shoulders">Плечі</option>
-              <option value="core">М'язи кору</option>
-              <option value="cardio">Кардіо</option>
-            </select>
-            <span id="edit-category-error" class="form__error" data-error-for="category"></span>
-          </p>
+            <p class="form__group">
+              <label class="form__label" for="edit-reps"
+                >Базовий обсяг (повторень / секунд):</label
+              >
+              <input
+                class="form__input"
+                type="number"
+                id="edit-reps"
+                name="baseReps"
+                required
+                min="1"
+                max="100"
+                step="1"
+                aria-describedby="edit-reps-hint edit-reps-error"
+              />
+              <span id="edit-reps-hint" class="form__hint"
+                >Ціле число від 1 до 100</span
+              >
+              <span
+                id="edit-reps-error"
+                class="form__error"
+                data-error-for="baseReps"
+              ></span>
+            </p>
 
-          <fieldset class="form__fieldset" data-group="difficulty" aria-describedby="edit-difficulty-error">
-            <legend class="form__legend">Рівень складності:</legend>
-            <div class="chips">
-              <label class="chip">
-                <input class="chip__input" type="radio" id="edit-diff-easy" name="difficulty" value="easy">
-                <span>Початковий</span>
+            <p class="form__group">
+              <label class="form__label" for="edit-unit">Одиниця виміру:</label>
+              <select
+                class="form__select"
+                id="edit-unit"
+                name="unit"
+                required
+                aria-describedby="edit-unit-error"
+              >
+                <option value="">Оберіть одиницю виміру</option>
+                <option value="повт.">Повторення (повт.)</option>
+                <option value="сек.">Секунди (сек.)</option>
+              </select>
+              <span
+                id="edit-unit-error"
+                class="form__error"
+                data-error-for="unit"
+              ></span>
+            </p>
+
+            <p class="form__group">
+              <label class="form__label" for="edit-updated"
+                >Дата оновлення:</label
+              >
+              <input
+                class="form__input"
+                type="date"
+                id="edit-updated"
+                name="updatedAt"
+                required
+                min="2024-01-01"
+                aria-describedby="edit-updated-hint edit-updated-error"
+              />
+              <span id="edit-updated-hint" class="form__hint"
+                >Не пізніше поточної дати</span
+              >
+              <span
+                id="edit-updated-error"
+                class="form__error"
+                data-error-for="updatedAt"
+              ></span>
+            </p>
+
+            <p class="form__group">
+              <label class="form__label" for="edit-image"
+                >Шлях до зображення:</label
+              >
+              <input
+                class="form__input"
+                type="text"
+                id="edit-image"
+                name="image"
+                required
+                pattern="images/[a-zA-Z0-9._-]+\.(webp|jpg|jpeg|png|avif)"
+                data-pattern-message="Вкажіть шлях у папці images/, наприклад images/squat-800.webp"
+                aria-describedby="edit-image-hint edit-image-error"
+              />
+              <span id="edit-image-hint" class="form__hint"
+                >Наприклад: images/squat-800.webp</span
+              >
+              <span
+                id="edit-image-error"
+                class="form__error"
+                data-error-for="image"
+              ></span>
+            </p>
+
+            <p class="form__group">
+              <label class="form__label" for="edit-alt"
+                >Альтернативний текст зображення (alt):</label
+              >
+              <input
+                class="form__input"
+                type="text"
+                id="edit-alt"
+                name="imageAlt"
+                required
+                minlength="5"
+                maxlength="160"
+                aria-describedby="edit-alt-error"
+              />
+              <span
+                id="edit-alt-error"
+                class="form__error"
+                data-error-for="imageAlt"
+              ></span>
+            </p>
+
+            <p class="form__group">
+              <label class="form__label" for="edit-caption"
+                >Підпис під ілюстрацією:</label
+              >
+              <input
+                class="form__input"
+                type="text"
+                id="edit-caption"
+                name="imageCaption"
+                maxlength="100"
+                aria-describedby="edit-caption-error"
+              />
+              <span
+                id="edit-caption-error"
+                class="form__error"
+                data-error-for="imageCaption"
+              ></span>
+            </p>
+
+            <p class="form__group form__group--full">
+              <label class="form__label" for="edit-short-desc"
+                >Короткий опис техніки:</label
+              >
+              <textarea
+                class="form__textarea"
+                id="edit-short-desc"
+                name="shortDesc"
+                rows="2"
+                required
+                minlength="15"
+                maxlength="220"
+                aria-describedby="edit-short-desc-error"
+              ></textarea>
+              <span
+                id="edit-short-desc-error"
+                class="form__error"
+                data-error-for="shortDesc"
+              ></span>
+            </p>
+
+            <p class="form__group form__group--full">
+              <label class="form__label" for="edit-description"
+                >Розгорнутий опис біомеханіки:</label
+              >
+              <textarea
+                class="form__textarea"
+                id="edit-description"
+                name="description"
+                rows="4"
+                maxlength="1500"
+                aria-describedby="edit-description-hint edit-description-error"
+              ></textarea>
+              <span id="edit-description-hint" class="form__hint"
+                >Обов’язковий (понад 50 символів), якщо обрано рівень
+                «Просунутий»</span
+              >
+              <span
+                id="edit-description-error"
+                class="form__error"
+                data-error-for="description"
+              ></span>
+            </p>
+
+            <div class="form__group form__group--full">
+              <label class="checkbox">
+                <input type="checkbox" name="isAvailable" />
+                <span>Вправа доступна для виконання в залі</span>
               </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" id="edit-diff-medium" name="difficulty" value="medium">
-                <span>Середній</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" id="edit-diff-hard" name="difficulty" value="hard">
-                <span>Просунутий</span>
+              <label class="checkbox">
+                <input type="checkbox" name="isBase" />
+                <span>Базова багатосуглобова вправа</span>
               </label>
             </div>
-            <span id="edit-difficulty-error" class="form__error" data-error-for="difficulty"></span>
-          </fieldset>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-reps">Базовий обсяг (повторень / секунд):</label>
-            <input class="form__input" type="number" id="edit-reps" name="baseReps" required min="1" max="100" step="1"
-                   aria-describedby="edit-reps-hint edit-reps-error">
-            <span id="edit-reps-hint" class="form__hint">Ціле число від 1 до 100</span>
-            <span id="edit-reps-error" class="form__error" data-error-for="baseReps"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-unit">Одиниця виміру:</label>
-            <select class="form__select" id="edit-unit" name="unit" required aria-describedby="edit-unit-error">
-              <option value="">Оберіть одиницю виміру</option>
-              <option value="повт.">Повторення (повт.)</option>
-              <option value="сек.">Секунди (сек.)</option>
-            </select>
-            <span id="edit-unit-error" class="form__error" data-error-for="unit"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-updated">Дата оновлення:</label>
-            <input class="form__input" type="date" id="edit-updated" name="updatedAt" required min="2024-01-01"
-                   aria-describedby="edit-updated-hint edit-updated-error">
-            <span id="edit-updated-hint" class="form__hint">Не пізніше поточної дати</span>
-            <span id="edit-updated-error" class="form__error" data-error-for="updatedAt"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-image">Шлях до зображення:</label>
-            <input class="form__input" type="text" id="edit-image" name="image" required
-                   pattern="images/[a-zA-Z0-9._-]+\.(webp|jpg|jpeg|png|avif)"
-                   data-pattern-message="Вкажіть шлях у папці images/, наприклад images/squat-800.webp"
-                   aria-describedby="edit-image-hint edit-image-error">
-            <span id="edit-image-hint" class="form__hint">Наприклад: images/squat-800.webp</span>
-            <span id="edit-image-error" class="form__error" data-error-for="image"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-alt">Альтернативний текст зображення (alt):</label>
-            <input class="form__input" type="text" id="edit-alt" name="imageAlt" required minlength="5" maxlength="160"
-                   aria-describedby="edit-alt-error">
-            <span id="edit-alt-error" class="form__error" data-error-for="imageAlt"></span>
-          </p>
-
-          <p class="form__group">
-            <label class="form__label" for="edit-caption">Підпис під ілюстрацією:</label>
-            <input class="form__input" type="text" id="edit-caption" name="imageCaption" maxlength="100"
-                   aria-describedby="edit-caption-error">
-            <span id="edit-caption-error" class="form__error" data-error-for="imageCaption"></span>
-          </p>
-
-          <p class="form__group form__group--full">
-            <label class="form__label" for="edit-short-desc">Короткий опис техніки:</label>
-            <textarea class="form__textarea" id="edit-short-desc" name="shortDesc" rows="2" required minlength="15" maxlength="220"
-                      aria-describedby="edit-short-desc-error"></textarea>
-            <span id="edit-short-desc-error" class="form__error" data-error-for="shortDesc"></span>
-          </p>
-
-          <p class="form__group form__group--full">
-            <label class="form__label" for="edit-description">Розгорнутий опис біомеханіки:</label>
-            <textarea class="form__textarea" id="edit-description" name="description" rows="4" maxlength="1500"
-                      aria-describedby="edit-description-hint edit-description-error"></textarea>
-            <span id="edit-description-hint" class="form__hint">Обов’язковий (понад 50 символів), якщо обрано рівень «Просунутий»</span>
-            <span id="edit-description-error" class="form__error" data-error-for="description"></span>
-          </p>
-
-          <div class="form__group form__group--full">
-            <label class="checkbox">
-              <input type="checkbox" name="isAvailable">
-              <span>Вправа доступна для виконання в залі</span>
-            </label>
-            <label class="checkbox">
-              <input type="checkbox" name="isBase">
-              <span>Базова багатосуглобова вправа</span>
-            </label>
           </div>
+
+          <div class="form__actions">
+            <button class="button button--primary" type="submit">
+              Зберегти зміни
+            </button>
+            <button class="button button--secondary" type="reset">
+              Скасувати зміни
+            </button>
+            <button class="button button--danger" type="button" id="delete-btn">
+              Видалити позицію
+            </button>
+            <a class="button button--secondary" href="admin.html"
+              >Повернутися до списку</a
+            >
+          </div>
+        </form>
+
+        <div id="edit-preview-section" class="preview-section" hidden>
+          <h2>Оновлений об’єкт моделі (JSON)</h2>
+          <pre id="edit-preview-json" class="preview-json"></pre>
         </div>
+      </section>
 
-        <div class="form__actions">
-          <button class="button button--primary" type="submit">Зберегти зміни</button>
-          <button class="button button--secondary" type="reset">Скасувати зміни</button>
-          <button class="button button--danger" type="button" id="delete-btn">Видалити позицію</button>
-          <a class="button button--secondary" href="admin.html">Повернутися до списку</a>
-        </div>
-      </form>
-
-      <div id="edit-preview-section" class="preview-section" hidden>
-        <h2>Оновлений об’єкт моделі (JSON)</h2>
-        <pre id="edit-preview-json" class="preview-json"></pre>
-      </div>
-    </section>
-
-    <dialog id="delete-dialog" aria-labelledby="delete-title">
-      <form method="dialog">
-        <h2 id="delete-title">Видалити позицію?</h2>
-        <p>Цю дію не можна скасувати.</p>
-        <div class="form__actions">
-          <button class="button button--secondary" type="submit" value="cancel">Скасувати</button>
-          <button class="button button--danger" type="submit" value="confirm">Видалити</button>
-        </div>
-      </form>
-    </dialog>
-
-  </main>
-  <!-- include: site-footer.html -->
-  <script type="module" src="src/edit-page.ts"></script>
-</body>
+      <dialog id="delete-dialog" aria-labelledby="delete-title">
+        <form method="dialog">
+          <h2 id="delete-title">Видалити позицію?</h2>
+          <p>Цю дію не можна скасувати.</p>
+          <div class="form__actions">
+            <button
+              class="button button--secondary"
+              type="submit"
+              value="cancel"
+            >
+              Скасувати
+            </button>
+            <button class="button button--danger" type="submit" value="confirm">
+              Видалити
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <!-- include: site-footer.html -->
+    <script type="module" src="src/edit-page.ts"></script>
+  </body>
 </html>

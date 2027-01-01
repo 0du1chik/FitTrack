@@ -31,7 +31,9 @@ function toggleDescription(button: HTMLButtonElement, card: Element): void {
   const nextState = !isExpanded;
   const descriptionId = button.getAttribute('aria-controls');
   const descriptionElement =
-    descriptionId !== null ? card.querySelector(`#${CSS.escape(descriptionId)}`) : null;
+    descriptionId !== null
+      ? card.querySelector(`#${CSS.escape(descriptionId)}`)
+      : null;
 
   button.setAttribute('aria-expanded', String(nextState));
   button.textContent = nextState ? 'Сховати опис' : 'Показати опис';

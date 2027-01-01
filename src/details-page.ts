@@ -54,7 +54,6 @@ async function initDetailsPage(): Promise<void> {
     return;
   }
 
-  const startedAt = performance.now();
   const controller = new AbortController();
   setRetryVisible(false);
   setStatus('Завантаження вправи…');
@@ -62,16 +61,23 @@ async function initDetailsPage(): Promise<void> {
 
   try {
     const data = await retry(
-      () => loadDetails(service, itemId, withTimeout(controller.signal, REQUEST_TIMEOUT_MS)),
+      () =>
+        loadDetails(
+          service,
+          itemId,
+          withTimeout(controller.signal, REQUEST_TIMEOUT_MS),
+        ),
       { attempts: 3, baseDelayMs: 500, signal: controller.signal },
     );
 
-    const elapsedMs = Math.round(performance.now() - startedAt);
-    console.log(`Сторінку деталей «${data.item.id}» завантажено за ${elapsedMs} мс`);
-
     container.removeAttribute('aria-busy');
     setStatus('');
-    renderExerciseDetails(data.item, container, breadcrumbCategory, breadcrumbCurrent);
+    renderExerciseDetails(
+      data.item,
+      container,
+      breadcrumbCategory,
+      breadcrumbCurrent,
+    );
 
     const reviewsSection = document.querySelector('#reviews-container');
     if (reviewsSection instanceof HTMLElement) {
@@ -101,7 +107,9 @@ async function initDetailsPage(): Promise<void> {
       relatedList instanceof HTMLUListElement &&
       cardTemplate instanceof HTMLTemplateElement
     ) {
-      const cards = data.related.map((other) => createCard(other, cardTemplate));
+      const cards = data.related.map((other) =>
+        createCard(other, cardTemplate),
+      );
       relatedList.replaceChildren(...cards);
     }
 

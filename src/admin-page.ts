@@ -22,31 +22,47 @@ const errorSummary = requireElement('#admin-error-summary', HTMLElement);
 const previewSection = requireElement('#preview-section', HTMLElement);
 const previewCardList = requireElement('#preview-card-list', HTMLUListElement);
 const previewJson = requireElement('#preview-json', HTMLElement);
-const cardTemplate = requireElement('#exercise-card-template', HTMLTemplateElement);
+const cardTemplate = requireElement(
+  '#exercise-card-template',
+  HTMLTemplateElement,
+);
 
 form.noValidate = true;
 
 const ruleMap = createRuleMap(EXERCISE_RULES);
 
 const RADIO_GROUPS: readonly RadioGroupConfig[] = [
-  { name: 'difficulty', label: 'Рівень складності', message: 'Оберіть рівень складності вправи' },
+  {
+    name: 'difficulty',
+    label: 'Рівень складності',
+    message: 'Оберіть рівень складності вправи',
+  },
 ];
 
 function getContext(): ValidationContext {
-  const checkedDifficulty = form.querySelector('input[name="difficulty"]:checked');
+  const checkedDifficulty = form.querySelector(
+    'input[name="difficulty"]:checked',
+  );
   return {
     items: exercises,
     currentId: null,
     today: new Date().toISOString().slice(0, 10),
     values: {
-      difficulty: checkedDifficulty instanceof HTMLInputElement ? checkedDifficulty.value : '',
+      difficulty:
+        checkedDifficulty instanceof HTMLInputElement
+          ? checkedDifficulty.value
+          : '',
     },
   };
 }
 
 function updateDifficultyRequirements(): void {
-  const checkedDifficulty = form.querySelector('input[name="difficulty"]:checked');
-  const isHard = checkedDifficulty instanceof HTMLInputElement && checkedDifficulty.value === 'hard';
+  const checkedDifficulty = form.querySelector(
+    'input[name="difficulty"]:checked',
+  );
+  const isHard =
+    checkedDifficulty instanceof HTMLInputElement &&
+    checkedDifficulty.value === 'hard';
   const descField = form.elements.namedItem('description');
 
   if (descField instanceof HTMLTextAreaElement) {
@@ -64,14 +80,22 @@ function checkSingleField(field: FormField): void {
   if (!field.name || field.type === 'hidden') {
     return;
   }
-  if (field instanceof HTMLInputElement && field.type === 'radio' && field.name === 'difficulty') {
+  if (
+    field instanceof HTMLInputElement &&
+    field.type === 'radio' &&
+    field.name === 'difficulty'
+  ) {
     const group = RADIO_GROUPS[0];
     if (group !== undefined) {
       validateRadioGroup(form, 'difficulty', group.message);
     }
     updateDifficultyRequirements();
     const descField = form.elements.namedItem('description');
-    if (descField instanceof Element && isFormField(descField) && isFieldErrorVisible(descField)) {
+    if (
+      descField instanceof Element &&
+      isFormField(descField) &&
+      isFieldErrorVisible(descField)
+    ) {
       const descMsg = validateField(descField, ruleMap, getContext());
       if (descMsg === '') {
         clearFieldError(form, descField);
@@ -92,14 +116,22 @@ function checkSingleField(field: FormField): void {
 
 form.addEventListener('focusout', (event: FocusEvent) => {
   const target = event.target;
-  if (target instanceof Element && isFormField(target) && target.type !== 'radio') {
+  if (
+    target instanceof Element &&
+    isFormField(target) &&
+    target.type !== 'radio'
+  ) {
     checkSingleField(target);
   }
 });
 
 form.addEventListener('input', (event: Event) => {
   const target = event.target;
-  if (target instanceof Element && isFormField(target) && isFieldErrorVisible(target)) {
+  if (
+    target instanceof Element &&
+    isFormField(target) &&
+    isFieldErrorVisible(target)
+  ) {
     checkSingleField(target);
   }
 });

@@ -1,4 +1,10 @@
-import { HttpError, isTimeoutError, NetworkError, NotFoundError, ParseError } from './errors.js';
+import {
+  HttpError,
+  isTimeoutError,
+  NetworkError,
+  NotFoundError,
+  ParseError,
+} from './errors.js';
 
 export type LoadState<T> =
   | { status: 'loading' }
@@ -34,5 +40,7 @@ export function describeError(error: unknown): ErrorInfo {
 }
 
 export function toListState<T>(items: readonly T[]): LoadState<readonly T[]> {
-  return items.length === 0 ? { status: 'empty' } : { status: 'success', data: items };
+  return items.length === 0
+    ? { status: 'empty' }
+    : { status: 'success', data: items };
 }

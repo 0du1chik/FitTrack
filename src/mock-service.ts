@@ -6,7 +6,12 @@ import type { ExerciseService } from './exercise-service.js';
 import { paginate } from './paginate.js';
 import { isExercise, isReview, parseList, parseOne } from './parse.js';
 import { reviews } from './reviews-data.js';
-import { type CatalogQuery, type Page, PER_PAGE, type SortKey } from './types/catalog-query.js';
+import {
+  type CatalogQuery,
+  type Page,
+  PER_PAGE,
+  type SortKey,
+} from './types/catalog-query.js';
 import type { Exercise, MuscleGroup, NewExercise } from './types/exercise.js';
 import type { ExercisePatch } from './types/exercise-patch.js';
 import type { Review } from './types/review.js';
@@ -167,7 +172,9 @@ export function createMockService(
       exerciseId: string,
       signal?: AbortSignal,
     ): Promise<readonly Review[]> {
-      const matched = reviewsSource.filter((rev) => rev.exerciseId === exerciseId);
+      const matched = reviewsSource.filter(
+        (rev) => rev.exerciseId === exerciseId,
+      );
       const json = await respond(matched, options, signal);
       return parseList(json, isReview);
     },
@@ -181,7 +188,10 @@ export function createMockService(
         if (query.category !== 'all' && item.category !== query.category) {
           return false;
         }
-        if (query.difficulty !== 'all' && item.difficulty !== query.difficulty) {
+        if (
+          query.difficulty !== 'all' &&
+          item.difficulty !== query.difficulty
+        ) {
           return false;
         }
         if (needle === '') {

@@ -21,7 +21,10 @@ export interface RadioGroupResult {
   targetId: string;
 }
 
-function getErrorElement(form: HTMLFormElement, fieldOrName: FormField | string): Element | null {
+function getErrorElement(
+  form: HTMLFormElement,
+  fieldOrName: FormField | string,
+): Element | null {
   const name = typeof fieldOrName === 'string' ? fieldOrName : fieldOrName.name;
   return form.querySelector(`[data-error-for="${name}"]`);
 }
@@ -39,7 +42,11 @@ export function getRules(
   return ruleMap.get(name) ?? [];
 }
 
-export function showFieldError(form: HTMLFormElement, field: FormField, message: string): void {
+export function showFieldError(
+  form: HTMLFormElement,
+  field: FormField,
+  message: string,
+): void {
   field.setAttribute('aria-invalid', 'true');
   const errorEl = getErrorElement(form, field);
   if (errorEl !== null) {

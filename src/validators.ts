@@ -35,7 +35,9 @@ export function validateNotInFuture(
   if (value === '') {
     return '';
   }
-  return value > context.today ? 'Дата оновлення не може бути в майбутньому' : '';
+  return value > context.today
+    ? 'Дата оновлення не може бути в майбутньому'
+    : '';
 }
 
 export function validateInFuture(

@@ -60,7 +60,7 @@ export function categoryLabel(category: MuscleGroup): string {
       return 'Кардіо';
     default: {
       const exhaustiveCheck: never = category;
-      return exhaustiveCheck;
+      throw new Error(`Unhandled category: ${String(exhaustiveCheck)}`);
     }
   }
 }
@@ -75,7 +75,7 @@ export function difficultyLabel(difficulty: DifficultyLevel): string {
       return 'Просунутий';
     default: {
       const exhaustiveCheck: never = difficulty;
-      return exhaustiveCheck;
+      throw new Error(`Unhandled difficulty: ${String(exhaustiveCheck)}`);
     }
   }
 }

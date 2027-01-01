@@ -1,6 +1,7 @@
 import type { DifficultyLevel, MuscleGroup } from './exercise.js';
 
-export type SortKey = 'title-asc' | 'title-desc' | 'difficulty-asc' | 'difficulty-desc';
+export type SortKey =
+  'title-asc' | 'title-desc' | 'difficulty-asc' | 'difficulty-desc';
 
 export interface CatalogQuery {
   query: string;

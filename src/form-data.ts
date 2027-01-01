@@ -7,8 +7,7 @@ import type { Exercise } from './types/exercise.js';
 export type NewExercise = Omit<Exercise, 'id'> & { id?: string };
 
 export type ParseResult =
-  | { ok: true; item: Exercise }
-  | { ok: false; field: keyof Exercise };
+  { ok: true; item: Exercise } | { ok: false; field: keyof Exercise };
 
 export interface FeedbackEntry {
   exerciseId: string;
@@ -79,8 +78,18 @@ export function formDataToItem(
       isAvailable: formData.has('isAvailable'),
       isBase: formData.has('isBase'),
       programLevels: existingItem?.programLevels ?? [
-        { level: 'Початковий (Beginner)', sets: 3, reps: '10 – 12', percent1RM: 60 },
-        { level: 'Середній (Intermediate)', sets: 4, reps: '8', percent1RM: 75 },
+        {
+          level: 'Початковий (Beginner)',
+          sets: 3,
+          reps: '10 – 12',
+          percent1RM: 60,
+        },
+        {
+          level: 'Середній (Intermediate)',
+          sets: 4,
+          reps: '8',
+          percent1RM: 75,
+        },
         { level: 'Просунутий (Advanced)', sets: 5, reps: '5', percent1RM: 85 },
       ],
     },
@@ -134,11 +143,11 @@ export function fillForm(form: HTMLFormElement, item: Exercise): void {
 
   const isAvailableBox = form.elements.namedItem('isAvailable');
   if (isAvailableBox instanceof HTMLInputElement) {
-    isAvailableBox.checked = Boolean(item.isAvailable);
+    isAvailableBox.checked = item.isAvailable;
   }
 
   const isBaseBox = form.elements.namedItem('isBase');
   if (isBaseBox instanceof HTMLInputElement) {
-    isBaseBox.checked = Boolean(item.isBase);
+    isBaseBox.checked = item.isBase;
   }
 }

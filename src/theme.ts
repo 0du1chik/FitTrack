@@ -14,17 +14,23 @@ export function applyTheme(theme: ThemePreference): void {
   }
 }
 
-export function initThemeSwitcher(storage: Storage = window.localStorage): void {
+export function initThemeSwitcher(
+  storage: Storage = window.localStorage,
+): void {
   const current = loadTheme(storage);
   applyTheme(current);
 
-  const fieldset = document.querySelector<HTMLFieldSetElement>('fieldset[data-theme-switcher]');
+  const fieldset = document.querySelector<HTMLFieldSetElement>(
+    'fieldset[data-theme-switcher]',
+  );
   if (fieldset === null) {
     return;
   }
 
   const syncInputs = (theme: ThemePreference): void => {
-    const inputs = fieldset.querySelectorAll<HTMLInputElement>('input[type="radio"][name="theme"]');
+    const inputs = fieldset.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"][name="theme"]',
+    );
     for (const input of inputs) {
       input.checked = input.value === theme;
     }

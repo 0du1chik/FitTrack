@@ -92,9 +92,7 @@ export function saveTheme(storage: Storage, theme: ThemePreference): boolean {
   return writeItem(storage, THEME_KEY, theme);
 }
 
-export function parseRecords(
-  text: string | null,
-): ReadonlyMap<string, number> {
+export function parseRecords(text: string | null): ReadonlyMap<string, number> {
   if (text === null) return new Map();
   try {
     const data: unknown = JSON.parse(text);
@@ -112,9 +110,7 @@ export function parseRecords(
   }
 }
 
-export function serializeRecords(
-  records: ReadonlyMap<string, number>,
-): string {
+export function serializeRecords(records: ReadonlyMap<string, number>): string {
   const sortedEntries = [...records.entries()].toSorted(([a], [b]) =>
     a.localeCompare(b),
   );

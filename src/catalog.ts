@@ -9,7 +9,7 @@ export interface EmptyStateOptions {
   onReset?: (() => void) | null;
 }
 
-export interface RenderCatalogOptions extends EmptyStateOptions {}
+export type RenderCatalogOptions = EmptyStateOptions;
 
 export function createEmptyState({
   hasData = true,
@@ -28,7 +28,8 @@ export function createEmptyState({
   }
 
   const trimmedQuery = query.trim();
-  const categoryName = category === 'all' ? 'Усі групи' : categoryLabel(category);
+  const categoryName =
+    category === 'all' ? 'Усі групи' : categoryLabel(category);
 
   if (trimmedQuery !== '' && category !== 'all') {
     text.textContent = `За запитом «${trimmedQuery}» у категорії «${categoryName}» нічого не знайдено.`;
@@ -37,7 +38,8 @@ export function createEmptyState({
   } else if (category !== 'all') {
     text.textContent = `У категорії «${categoryName}» наразі немає вправ.`;
   } else {
-    text.textContent = 'За вибраними параметрами фільтрації нічого не знайдено.';
+    text.textContent =
+      'За вибраними параметрами фільтрації нічого не знайдено.';
   }
 
   emptyItem.append(text);
@@ -60,14 +62,23 @@ export function renderCatalog(
   template: HTMLTemplateElement,
   options: RenderCatalogOptions = {},
 ): number {
-  const { query = '', category = 'all', hasData = true, onReset = null } = options;
+  const {
+    query = '',
+    category = 'all',
+    hasData = true,
+    onReset = null,
+  } = options;
 
   if (items.length === 0) {
-    listElement.replaceChildren(createEmptyState({ hasData, query, category, onReset }));
+    listElement.replaceChildren(
+      createEmptyState({ hasData, query, category, onReset }),
+    );
     return 0;
   }
 
-  const cards = items.map((item, index) => createCard(item, template, query, index < 3, index));
+  const cards = items.map((item, index) =>
+    createCard(item, template, query, index < 3, index),
+  );
   listElement.replaceChildren(...cards);
   return cards.length;
 }

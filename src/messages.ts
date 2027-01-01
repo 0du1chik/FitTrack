@@ -22,7 +22,10 @@ export function getNativeMessage(field: FormField): string {
     return `Введіть значення з кроком ${field.step || '1'}`;
   }
   if (validity.patternMismatch) {
-    return field.dataset.patternMessage ?? 'Значення не відповідає очікуваному формату';
+    return (
+      field.dataset.patternMessage ??
+      'Значення не відповідає очікуваному формату'
+    );
   }
   if (validity.typeMismatch && field instanceof HTMLInputElement) {
     if (field.type === 'email') {

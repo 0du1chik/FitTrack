@@ -16,7 +16,8 @@ export function readNotice(params: URLSearchParams): Notice | null {
   if (key === null || !Object.hasOwn(NOTICES, key)) {
     return null;
   }
-  const noticeKey = key === 'created' || key === 'deleted' || key === 'updated' ? key : null;
+  const noticeKey =
+    key === 'created' || key === 'deleted' || key === 'updated' ? key : null;
   if (noticeKey === null) {
     return null;
   }

@@ -26,30 +26,50 @@ export function createCard(
   const fragment = document.importNode(template.content, true);
   const listItem = requireElement('.exercise-item', HTMLLIElement, fragment);
   const card = requireElement('.exercise-card', HTMLElement, listItem);
-  
+
   listItem.style.setProperty('--index', String(Math.min(index, 8)));
-  
+
   card.dataset.id = item.id;
   card.dataset.available = String(item.isAvailable);
 
   const titleId = `title-${item.id}`;
-  const titleHeading = requireElement('.exercise-card__title', HTMLHeadingElement, card);
+  const titleHeading = requireElement(
+    '.exercise-card__title',
+    HTMLHeadingElement,
+    card,
+  );
   titleHeading.id = titleId;
   card.setAttribute('aria-labelledby', titleId);
 
   const detailsHref = buildDetailsUrl(item.id);
-  const titleLink = requireElement('.exercise-card__title-link', HTMLAnchorElement, card);
+  const titleLink = requireElement(
+    '.exercise-card__title-link',
+    HTMLAnchorElement,
+    card,
+  );
   titleLink.replaceChildren(...createHighlightedText(item.title, query));
   titleLink.href = detailsHref;
 
-  const categoryBadge = requireElement('[data-field="category"]', HTMLElement, card);
+  const categoryBadge = requireElement(
+    '[data-field="category"]',
+    HTMLElement,
+    card,
+  );
   categoryBadge.textContent = item.categoryLabel;
 
-  const difficultyBadge = requireElement('[data-field="difficulty"]', HTMLElement, card);
+  const difficultyBadge = requireElement(
+    '[data-field="difficulty"]',
+    HTMLElement,
+    card,
+  );
   difficultyBadge.textContent = item.difficultyLabel;
   difficultyBadge.classList.add(DIFFICULTY_CLASSES[item.difficulty]);
 
-  const statusBadge = requireElement('[data-field="status"]', HTMLElement, card);
+  const statusBadge = requireElement(
+    '[data-field="status"]',
+    HTMLElement,
+    card,
+  );
   if (item.isAvailable) {
     statusBadge.hidden = true;
   } else {
@@ -67,7 +87,7 @@ export function createCard(
   image.fetchPriority = isLcpCandidate ? 'high' : 'auto';
   image.alt = item.imageAlt;
   image.title = item.imageCaption;
-  
+
   setTransitionName(image, item.id);
   const caption = requireElement('.exercise-card__caption', HTMLElement, card);
   caption.textContent = item.imageCaption;
@@ -76,12 +96,20 @@ export function createCard(
   shortDesc.textContent = item.shortDesc;
 
   const fullDescId = `description-${item.id}`;
-  const fullDesc = requireElement('.exercise-card__full-desc', HTMLElement, card);
+  const fullDesc = requireElement(
+    '.exercise-card__full-desc',
+    HTMLElement,
+    card,
+  );
   fullDesc.id = fullDescId;
   fullDesc.textContent = item.description;
   fullDesc.hidden = true;
 
-  const metric = requireElement('.exercise-card__metric', HTMLDataElement, card);
+  const metric = requireElement(
+    '.exercise-card__metric',
+    HTMLDataElement,
+    card,
+  );
   metric.value = String(item.baseReps);
   metric.textContent = formatNumber(item.baseReps);
 
@@ -92,7 +120,11 @@ export function createCard(
   time.dateTime = item.updatedAt;
   time.textContent = formatDate(item.updatedAt);
 
-  const favoriteButton = requireElement('[data-action="favorite"]', HTMLButtonElement, card);
+  const favoriteButton = requireElement(
+    '[data-action="favorite"]',
+    HTMLButtonElement,
+    card,
+  );
   favoriteButton.setAttribute('aria-pressed', 'false');
   favoriteButton.textContent = 'У вибране';
 
@@ -105,9 +137,16 @@ export function createCard(
   descriptionButton.setAttribute('aria-controls', fullDescId);
   descriptionButton.textContent = 'Показати опис';
 
-  const detailsLink = requireElement('.exercise-card__details-link', HTMLAnchorElement, card);
+  const detailsLink = requireElement(
+    '.exercise-card__details-link',
+    HTMLAnchorElement,
+    card,
+  );
   detailsLink.href = detailsHref;
-  detailsLink.setAttribute('aria-label', `Читати детальний опис вправи ${item.title}`);
+  detailsLink.setAttribute(
+    'aria-label',
+    `Читати детальний опис вправи ${item.title}`,
+  );
 
   return listItem;
 }

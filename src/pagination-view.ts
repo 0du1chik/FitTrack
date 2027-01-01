@@ -2,7 +2,11 @@ import { writeCatalogQuery } from './catalog-query.js';
 import type { CatalogQuery, Page } from './types/catalog-query.js';
 import type { Exercise } from './types/exercise.js';
 
-function createPageLink(label: string, query: CatalogQuery, targetPage: number): HTMLAnchorElement {
+function createPageLink(
+  label: string,
+  query: CatalogQuery,
+  targetPage: number,
+): HTMLAnchorElement {
   const link = document.createElement('a');
   link.href = writeCatalogQuery({ ...query, page: targetPage }) || '?page=1';
   link.dataset.page = String(targetPage);
@@ -53,7 +57,13 @@ export function renderPagination(
 }
 
 export function readLinkTarget(event: MouseEvent): number | null {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  ) {
     return null;
   }
   const target = event.target;

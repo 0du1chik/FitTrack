@@ -30,24 +30,36 @@ export class NetworkError extends ServiceError {
 }
 
 export class ParseError extends ServiceError {
-  constructor(message = 'Сервер повернув некоректні дані', options?: ErrorOptions) {
+  constructor(
+    message = 'Сервер повернув некоректні дані',
+    options?: ErrorOptions,
+  ) {
     super(message, options);
     this.name = 'ParseError';
   }
 }
 
 export function isAbortError(error: unknown): error is DOMException {
-  return error instanceof DOMException && (error.name === 'AbortError' || error.name === 'TimeoutError');
+  return (
+    error instanceof DOMException &&
+    (error.name === 'AbortError' || error.name === 'TimeoutError')
+  );
 }
 
 export function isTimeoutError(error: unknown): error is DOMException {
   return error instanceof DOMException && error.name === 'TimeoutError';
 }
 
+function toError(reason: unknown): Error {
+  return reason instanceof Error
+    ? reason
+    : new DOMException('Aborted', 'AbortError');
+}
+
 export function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+      reject(toError(signal.reason));
       return;
     }
 
@@ -58,7 +70,7 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
 
     const onAbort = (): void => {
       clearTimeout(timerId);
-      reject(signal?.reason ?? new DOMException('Aborted', 'AbortError'));
+      reject(toError(signal?.reason));
     };
 
     signal?.addEventListener('abort', onAbort, { once: true });

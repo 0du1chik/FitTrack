@@ -41,7 +41,11 @@ export function initFeedbackForm(exerciseId: string): void {
   }
 
   const RADIO_GROUPS: readonly RadioGroupConfig[] = [
-    { name: 'rating', label: 'Оцінка інструкції', message: 'Оберіть оцінку від 1 до 5' },
+    {
+      name: 'rating',
+      label: 'Оцінка інструкції',
+      message: 'Оберіть оцінку від 1 до 5',
+    },
   ];
 
   function getContext(): ValidationContext {
@@ -54,7 +58,11 @@ export function initFeedbackForm(exerciseId: string): void {
     if (!field.name || field.type === 'hidden') {
       return;
     }
-    if (field instanceof HTMLInputElement && field.type === 'radio' && field.name === 'rating') {
+    if (
+      field instanceof HTMLInputElement &&
+      field.type === 'radio' &&
+      field.name === 'rating'
+    ) {
       const group = RADIO_GROUPS[0];
       if (group !== undefined) {
         validateRadioGroup(form, 'rating', group.message);
@@ -72,14 +80,22 @@ export function initFeedbackForm(exerciseId: string): void {
 
   form.addEventListener('focusout', (event: FocusEvent) => {
     const target = event.target;
-    if (target instanceof Element && isFormField(target) && target.type !== 'radio') {
+    if (
+      target instanceof Element &&
+      isFormField(target) &&
+      target.type !== 'radio'
+    ) {
       checkSingleField(target);
     }
   });
 
   form.addEventListener('input', (event: Event) => {
     const target = event.target;
-    if (target instanceof Element && isFormField(target) && isFieldErrorVisible(target)) {
+    if (
+      target instanceof Element &&
+      isFormField(target) &&
+      isFieldErrorVisible(target)
+    ) {
       checkSingleField(target);
     }
   });

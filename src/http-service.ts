@@ -1,8 +1,24 @@
 import { buildCatalogParams } from './catalog-query.js';
-import { HttpError, isAbortError, NetworkError, NotFoundError, ParseError } from './errors.js';
+import {
+  HttpError,
+  isAbortError,
+  NetworkError,
+  NotFoundError,
+  ParseError,
+} from './errors.js';
 import type { ExerciseService } from './exercise-service.js';
-import { isExercise, isReview, parseList, parseOne, parsePageResponse } from './parse.js';
-import { type CatalogQuery, type Page, PER_PAGE } from './types/catalog-query.js';
+import {
+  isExercise,
+  isReview,
+  parseList,
+  parseOne,
+  parsePageResponse,
+} from './parse.js';
+import {
+  type CatalogQuery,
+  type Page,
+  PER_PAGE,
+} from './types/catalog-query.js';
 import type { Exercise, MuscleGroup, NewExercise } from './types/exercise.js';
 import type { ExercisePatch } from './types/exercise-patch.js';
 
@@ -88,7 +104,11 @@ export function createHttpService(
     signal?: AbortSignal,
   ): Promise<T[]> {
     const url = buildUrl(baseUrl, path, params);
-    const text = await requestText(fetchFn, url, createRequestInit('GET', undefined, signal));
+    const text = await requestText(
+      fetchFn,
+      url,
+      createRequestInit('GET', undefined, signal),
+    );
     return parseOrThrow(() => parseList(text, isItem));
   }
 
@@ -102,9 +122,17 @@ export function createHttpService(
     const url = buildUrl(baseUrl, path);
     let text: string;
     try {
-      text = await requestText(fetchFn, url, createRequestInit(method, body, signal));
+      text = await requestText(
+        fetchFn,
+        url,
+        createRequestInit(method, body, signal),
+      );
     } catch (error: unknown) {
-      if (notFoundId !== undefined && error instanceof HttpError && error.status === 404) {
+      if (
+        notFoundId !== undefined &&
+        error instanceof HttpError &&
+        error.status === 404
+      ) {
         throw new NotFoundError(notFoundId);
       }
       throw error;
@@ -129,7 +157,11 @@ export function createHttpService(
       const url = buildUrl(baseUrl, `exercises/${encodeURIComponent(id)}`);
       let text: string;
       try {
-        text = await requestText(fetchFn, url, createRequestInit('GET', undefined, signal));
+        text = await requestText(
+          fetchFn,
+          url,
+          createRequestInit('GET', undefined, signal),
+        );
       } catch (error: unknown) {
         if (error instanceof HttpError && error.status === 404) {
           throw new NotFoundError(id);
@@ -151,10 +183,17 @@ export function createHttpService(
       return getList('reviews', { exerciseId }, isReview, signal);
     },
 
-    async getPage(query: CatalogQuery, signal?: AbortSignal): Promise<Page<Exercise>> {
+    async getPage(
+      query: CatalogQuery,
+      signal?: AbortSignal,
+    ): Promise<Page<Exercise>> {
       const params = buildCatalogParams(query, PER_PAGE);
       const url = buildUrl(baseUrl, 'exercises', params);
-      const text = await requestText(fetchFn, url, createRequestInit('GET', undefined, signal));
+      const text = await requestText(
+        fetchFn,
+        url,
+        createRequestInit('GET', undefined, signal),
+      );
       const page = parsePageResponse(text);
       if (page === null) {
         throw new ParseError('Сервер повернув некоректну відповідь сторінки');
@@ -166,14 +205,28 @@ export function createHttpService(
       return requestItem('POST', 'exercises', item, signal);
     },
 
-    updateItem(id: string, patch: ExercisePatch, signal?: AbortSignal): Promise<Exercise> {
-      return requestItem('PATCH', `exercises/${encodeURIComponent(id)}`, patch, signal, id);
+    updateItem(
+      id: string,
+      patch: ExercisePatch,
+      signal?: AbortSignal,
+    ): Promise<Exercise> {
+      return requestItem(
+        'PATCH',
+        `exercises/${encodeURIComponent(id)}`,
+        patch,
+        signal,
+        id,
+      );
     },
 
     async deleteItem(id: string, signal?: AbortSignal): Promise<void> {
       const url = buildUrl(baseUrl, `exercises/${encodeURIComponent(id)}`);
       try {
-        await requestText(fetchFn, url, createRequestInit('DELETE', undefined, signal));
+        await requestText(
+          fetchFn,
+          url,
+          createRequestInit('DELETE', undefined, signal),
+        );
       } catch (error: unknown) {
         if (error instanceof HttpError && error.status === 404) {
           throw new NotFoundError(id);

@@ -1,212 +1,367 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="FitTrack — зручний довідник силових вправ: техніка виконання, групи м'язів, фільтрація та планування тренувань.">
-  <link rel="canonical" href="https://0du1chik.github.io/fittrack/index.html">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FitTrack — зручний довідник силових вправ: техніка виконання, групи м'язів, фільтрація та планування тренувань."
+    />
+    <link
+      rel="canonical"
+      href="https://0du1chik.github.io/fittrack/index.html"
+    />
 
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Каталог тренувань та вправ | FitTrack">
-  <meta property="og:description" content="Платформа для планування тренувань, аналізу техніки та прогресу навантажень.">
-  <meta property="og:url" content="https://0du1chik.github.io/fittrack/index.html">
-  <meta property="og:image" content="https://0du1chik.github.io/fittrack/images/squat-800.webp">
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Каталог тренувань та вправ | FitTrack" />
+    <meta
+      property="og:description"
+      content="Платформа для планування тренувань, аналізу техніки та прогресу навантажень."
+    />
+    <meta
+      property="og:url"
+      content="https://0du1chik.github.io/fittrack/index.html"
+    />
+    <meta
+      property="og:image"
+      content="https://0du1chik.github.io/fittrack/images/squat-800.webp"
+    />
 
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="css/main.css">
-  <!-- include: theme-script.html -->
-  <style>
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-  }
-  </style>
-  <title>Каталог тренувань та вправ | FitTrack</title>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Каталог силових вправ FitTrack",
-    "description": "Добірка базових та ізолюючих силових вправ із технікою виконання.",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Присідання зі штангою",
-        "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-1"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Жим штанги лежачи",
-        "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-2"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "Станова тяга",
-        "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-3"
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/main.css" />
+    <!-- include: theme-script.html -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
       }
-    ]
-  }
-  </script>
-</head>
+    </style>
+    <title>Каталог тренувань та вправ | FitTrack</title>
 
-<body class="page">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Каталог силових вправ FitTrack",
+        "description": "Добірка базових та ізолюючих силових вправ із технікою виконання.",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Присідання зі штангою",
+            "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-1"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Жим штанги лежачи",
+            "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-2"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Станова тяга",
+            "url": "https://0du1chik.github.io/fittrack/details.html?id=ex-3"
+          }
+        ]
+      }
+    </script>
+  </head>
 
-<!-- include: site-header.html -->
+  <body class="page">
+    <!-- include: site-header.html -->
 
-  <main id="main-content" class="main-content">
+    <main id="main-content" class="main-content">
+      <section
+        id="filters"
+        class="section-filters"
+        aria-labelledby="filters-heading"
+      >
+        <h2 id="filters-heading">Пошук, фільтрація та сортування вправ</h2>
+        <form action="index.html" method="get" class="filter-form">
+          <div class="filter-form__layout">
+            <p class="filter-form__control">
+              <label class="form__label" for="filter-query"
+                >Пошук за назвою або технікою:</label
+              >
+              <input
+                class="form__input"
+                type="search"
+                id="filter-query"
+                name="query"
+                placeholder="Наприклад: тяга, присідання, лопатки..."
+              />
+            </p>
 
-    <section id="filters" class="section-filters" aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Пошук, фільтрація та сортування вправ</h2>
-      <form action="index.html" method="get" class="filter-form">
-        <div class="filter-form__layout">
-          <p class="filter-form__control">
-            <label class="form__label" for="filter-query">Пошук за назвою або технікою:</label>
-            <input class="form__input" type="search" id="filter-query" name="query" placeholder="Наприклад: тяга, присідання, лопатки...">
-          </p>
+            <p class="filter-form__control">
+              <label class="form__label" for="filter-sort">Сортувати:</label>
+              <select class="form__select" id="filter-sort" name="sort">
+                <option value="title-asc" selected>За назвою (А – Я)</option>
+                <option value="reps-asc">За обсягом: спочатку менший</option>
+                <option value="reps-desc">За обсягом: спочатку більший</option>
+                <option value="date-desc">За датою: спочатку нові</option>
+                <option value="difficulty-asc">
+                  За складністю: від початкового
+                </option>
+              </select>
+            </p>
 
-          <p class="filter-form__control">
-            <label class="form__label" for="filter-sort">Сортувати:</label>
-            <select class="form__select" id="filter-sort" name="sort">
-              <option value="title-asc" selected>За назвою (А – Я)</option>
-              <option value="reps-asc">За обсягом: спочатку менший</option>
-              <option value="reps-desc">За обсягом: спочатку більший</option>
-              <option value="date-desc">За датою: спочатку нові</option>
-              <option value="difficulty-asc">За складністю: від початкового</option>
-            </select>
-          </p>
+            <fieldset class="filter-form__fieldset">
+              <legend class="filter-form__legend">
+                Група м'язів (категорія):
+              </legend>
+              <div class="chips">
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="all"
+                    checked
+                  />
+                  <span>Усі групи</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="chest"
+                  />
+                  <span>Грудні</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="back"
+                  />
+                  <span>Спина</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="legs"
+                  />
+                  <span>Ноги</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="shoulders"
+                  />
+                  <span>Плечі</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="core"
+                  />
+                  <span>М'язи кору</span>
+                </label>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="category"
+                    value="cardio"
+                  />
+                  <span>Кардіо</span>
+                </label>
+              </div>
+            </fieldset>
 
-          <fieldset class="filter-form__fieldset">
-            <legend class="filter-form__legend">Група м'язів (категорія):</legend>
-            <div class="chips">
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="all" checked>
-                <span>Усі групи</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="chest">
-                <span>Грудні</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="back">
-                <span>Спина</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="legs">
-                <span>Ноги</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="shoulders">
-                <span>Плечі</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="core">
-                <span>М'язи кору</span>
-              </label>
-              <label class="chip">
-                <input class="chip__input" type="radio" name="category" value="cardio">
-                <span>Кардіо</span>
-              </label>
+            <div class="form__actions">
+              <button class="button button--primary" type="submit">
+                Застосувати
+              </button>
+              <button class="button button--secondary" type="reset">
+                Скинути фільтри
+              </button>
             </div>
-          </fieldset>
-
-          <div class="form__actions">
-            <button class="button button--primary" type="submit">Застосувати</button>
-            <button class="button button--secondary" type="reset">Скинути фільтри</button>
           </div>
+        </form>
+      </section>
+
+      <section id="stats" class="section-stats" aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Статистика відібраних вправ</h2>
+        <dl id="stats-grid" class="stats-grid"></dl>
+      </section>
+
+      <section
+        id="exercises"
+        class="section-catalog"
+        aria-labelledby="catalog-heading"
+      >
+        <h2 id="catalog-heading" tabindex="-1">Каталог вправ</h2>
+        <p id="page-notice" class="page-notice" role="status" hidden></p>
+        <p id="catalog-status" class="catalog-status" aria-live="polite">
+          Показано 14 вправ із 14
+        </p>
+
+        <noscript>
+          <p class="noscript-banner">
+            Для відображення динамічного каталогу вправ увімкніть підтримку
+            JavaScript у налаштуваннях браузера.
+          </p>
+        </noscript>
+
+        <ul class="exercise-list"></ul>
+        <div id="catalog-empty" class="state-box" hidden>
+          <p>За вашим запитом нічого не знайдено.</p>
+          <button type="button" id="empty-reset-btn" class="btn-secondary">
+            Скинути фільтри
+          </button>
         </div>
-      </form>
-    </section>
 
-    <section id="stats" class="section-stats" aria-labelledby="stats-heading">
-      <h2 id="stats-heading">Статистика відібраних вправ</h2>
-      <dl id="stats-grid" class="stats-grid"></dl>
-    </section>
+        <div id="catalog-error" class="state-box error-box" role="alert" hidden>
+          <p id="catalog-error-text"></p>
+          <button type="button" id="catalog-retry-btn" class="btn-primary">
+            Спробувати ще раз
+          </button>
+        </div>
 
-    <section id="exercises" class="section-catalog" aria-labelledby="catalog-heading">
-      <h2 id="catalog-heading" tabindex="-1">Каталог вправ</h2>
-      <p id="page-notice" class="page-notice" role="status" hidden></p>
-      <p id="catalog-status" class="catalog-status" aria-live="polite">Показано 14 вправ із 14</p>
+        <nav id="pagination" aria-label="Сторінки каталогу" hidden></nav>
 
-      <noscript>
-        <p class="noscript-banner">Для відображення динамічного каталогу вправ увімкніть підтримку JavaScript у налаштуваннях браузера.</p>
-      </noscript>
+        <template id="exercise-card-template">
+          <li class="exercise-item">
+            <article class="exercise-card">
+              <header class="card-header">
+                <h3 class="exercise-card__title">
+                  <a class="exercise-card__title-link" href="details.html"
+                    >Назва вправи</a
+                  >
+                </h3>
+                <div class="exercise-card__badges">
+                  <span class="badge badge--category" data-field="category"
+                    >Категорія</span
+                  >
+                  <span class="badge" data-field="difficulty">Складність</span>
+                  <span
+                    class="badge badge--unavailable"
+                    data-field="status"
+                    hidden
+                    >Недоступно</span
+                  >
+                </div>
+              </header>
 
-      <ul class="exercise-list"></ul>
-      <div id="catalog-empty" class="state-box" hidden>
-        <p>За вашим запитом нічого не знайдено.</p>
-        <button type="button" id="empty-reset-btn" class="btn-secondary">Скинути фільтри</button>
-      </div>
+              <figure class="exercise-card__media">
+                <img
+                  class="exercise-card__image"
+                  src="images/squat-800.webp"
+                  alt=""
+                  width="400"
+                  height="300"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption class="exercise-card__caption">
+                  Підпис зображення
+                </figcaption>
+              </figure>
 
-      <div id="catalog-error" class="state-box error-box" role="alert" hidden>
-        <p id="catalog-error-text"></p>
-        <button type="button" id="catalog-retry-btn" class="btn-primary">Спробувати ще раз</button>
-      </div>
-
-      <nav id="pagination" aria-label="Сторінки каталогу" hidden></nav>
-
-      <template id="exercise-card-template">
-        <li class="exercise-item">
-          <article class="exercise-card">
-            <header class="card-header">
-              <h3 class="exercise-card__title">
-                <a class="exercise-card__title-link" href="details.html">Назва вправи</a>
-              </h3>
-              <div class="exercise-card__badges">
-                <span class="badge badge--category" data-field="category">Категорія</span>
-                <span class="badge" data-field="difficulty">Складність</span>
-                <span class="badge badge--unavailable" data-field="status" hidden>Недоступно</span>
+              <div class="exercise-card__body">
+                <p class="exercise-card__desc">
+                  Короткий опис техніки виконання.
+                </p>
+                <p class="exercise-card__full-desc" hidden>
+                  Повний опис техніки та біомеханіки.
+                </p>
               </div>
-            </header>
 
-            <figure class="exercise-card__media">
-              <img class="exercise-card__image" src="images/squat-800.webp" alt="" width="400" height="300" loading="lazy" decoding="async">
-              <figcaption class="exercise-card__caption">Підпис зображення</figcaption>
-            </figure>
+              <footer class="card-footer">
+                <div class="card-meta">
+                  <span
+                    >Обсяг:
+                    <data class="exercise-card__metric" value="0">0</data>
+                    <span data-field="unit">повт.</span></span
+                  >
+                  <time class="exercise-card__date" datetime="2026-01-01"
+                    >1 січня 2026 р.</time
+                  >
+                </div>
+                <div class="exercise-card__actions">
+                  <button
+                    class="button button--secondary button--small"
+                    type="button"
+                    data-action="favorite"
+                    aria-pressed="false"
+                  >
+                    У вибране
+                  </button>
+                  <button
+                    class="button button--secondary button--small"
+                    type="button"
+                    data-action="toggle-description"
+                    aria-expanded="false"
+                  >
+                    Показати опис
+                  </button>
+                </div>
+                <a
+                  class="button button--secondary button--small exercise-card__details-link"
+                  href="details.html"
+                  >Детальніше про вправу</a
+                >
+              </footer>
+            </article>
+          </li>
+        </template>
+      </section>
 
-            <div class="exercise-card__body">
-              <p class="exercise-card__desc">Короткий опис техніки виконання.</p>
-              <p class="exercise-card__full-desc" hidden>Повний опис техніки та біомеханіки.</p>
-            </div>
+      <section
+        id="about-author"
+        class="section-author prose-block"
+        aria-labelledby="author-heading"
+      >
+        <h2 id="author-heading">Про автора проєкту</h2>
+        <p>
+          <strong>Мартиненко Олександр</strong> — Студент спеціальності
+          «Комп’ютерні науки» Сумського державного університету, який поєднує
+          інженерний підхід із систематичними силовими тренуваннями в залі. Мій
+          досвід показав, що більшості атлетів-початківців бракує чітких
+          довідників, де правильна техніка пояснюється без зайвої «води», як
+          правильна семантика коду.
+        </p>
+        <p>
+          Мета цього навчального проєкту — створити повнофункціональний, швидкий
+          та доступний вебсервіс, який дозволить користувачам будувати
+          тренувальні спліти, фільтрувати базу вправ за цільовими м’язами та
+          відстежувати робочі обсяги.
+        </p>
 
-            <footer class="card-footer">
-              <div class="card-meta">
-                <span>Обсяг: <data class="exercise-card__metric" value="0">0</data> <span data-field="unit">повт.</span></span>
-                <time class="exercise-card__date" datetime="2026-01-01">1 січня 2026 р.</time>
-              </div>
-              <div class="exercise-card__actions">
-                <button class="button button--secondary button--small" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
-                <button class="button button--secondary button--small" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
-              </div>
-              <a class="button button--secondary button--small exercise-card__details-link" href="details.html">Детальніше про вправу</a>
-            </footer>
-          </article>
-        </li>
-      </template>
-    </section>
+        <aside
+          id="training-tips"
+          class="supplementary-info prose-block"
+          aria-labelledby="tips-heading"
+        >
+          <h3 id="tips-heading">Порада для відновлення</h3>
+          <blockquote>
+            <p>
+              «Прогресивне перевантаження працює лише за умови достатнього сну,
+              адекватної гідрації та правильного балансу білків у щоденному
+              раціоні.»
+            </p>
+          </blockquote>
+          <p>
+            Оптимальний час відпочинку між важкими підходами базових вправ
+            складає від 2 до 3 хвилин.
+          </p>
+        </aside>
+      </section>
+    </main>
 
-    <section id="about-author" class="section-author prose-block" aria-labelledby="author-heading">
-      <h2 id="author-heading">Про автора проєкту</h2>
-      <p><strong>Мартиненко Олександр</strong> — Студент спеціальності «Комп’ютерні науки» Сумського державного університету, який поєднує інженерний підхід із систематичними силовими тренуваннями в залі. Мій досвід показав, що більшості атлетів-початківців бракує чітких довідників, де правильна техніка пояснюється без зайвої «води», як правильна семантика коду.</p>
-      <p>Мета цього навчального проєкту — створити повнофункціональний, швидкий та доступний вебсервіс, який дозволить користувачам будувати тренувальні спліти, фільтрувати базу вправ за цільовими м’язами та відстежувати робочі обсяги.</p>
+    <!-- include: site-footer.html -->
 
-      <aside id="training-tips" class="supplementary-info prose-block" aria-labelledby="tips-heading">
-        <h3 id="tips-heading">Порада для відновлення</h3>
-        <blockquote>
-          <p>«Прогресивне перевантаження працює лише за умови достатнього сну, адекватної гідрації та правильного балансу білків у щоденному раціоні.»</p>
-        </blockquote>
-        <p>Оптимальний час відпочинку між важкими підходами базових вправ складає від 2 до 3 хвилин.</p>
-      </aside>
-    </section>
-
-  </main>
-
-  <!-- include: site-footer.html -->
-
-  <script type="module" src="src/main.ts"></script>
-</body>
+    <script type="module" src="src/main.ts"></script>
+  </body>
 </html>

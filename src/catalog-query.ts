@@ -18,11 +18,15 @@ const SORT_PARAMS = {
 } satisfies Record<SortKey, string>;
 
 function isMuscleGroupFilter(value: string): value is MuscleGroup | 'all' {
-  return value === 'all' || (MUSCLE_GROUPS as readonly string[]).includes(value);
+  return (
+    value === 'all' || (MUSCLE_GROUPS as readonly string[]).includes(value)
+  );
 }
 
 function isDifficultyFilter(value: string): value is DifficultyLevel | 'all' {
-  return value === 'all' || (DIFFICULTY_LEVELS as readonly string[]).includes(value);
+  return (
+    value === 'all' || (DIFFICULTY_LEVELS as readonly string[]).includes(value)
+  );
 }
 
 function isSortKey(value: string): value is SortKey {
@@ -42,7 +46,9 @@ export function readCatalogQuery(params: URLSearchParams): CatalogQuery {
   return {
     query: params.get('query') ?? DEFAULT_QUERY.query,
     category: isMuscleGroupFilter(category) ? category : DEFAULT_QUERY.category,
-    difficulty: isDifficultyFilter(difficulty) ? difficulty : DEFAULT_QUERY.difficulty,
+    difficulty: isDifficultyFilter(difficulty)
+      ? difficulty
+      : DEFAULT_QUERY.difficulty,
     sort: isSortKey(sort) ? sort : DEFAULT_QUERY.sort,
     page: parsePage(params.get('page')),
   };
@@ -52,15 +58,19 @@ export function writeCatalogQuery(query: CatalogQuery): string {
   const params = new URLSearchParams();
   const trimmed = query.query.trim();
   if (trimmed !== '') params.set('q', trimmed);
-  if (query.category !== DEFAULT_QUERY.category) params.set('category', query.category);
-  if (query.difficulty !== DEFAULT_QUERY.difficulty) params.set('difficulty', query.difficulty);
+  if (query.category !== DEFAULT_QUERY.category)
+    params.set('category', query.category);
+  if (query.difficulty !== DEFAULT_QUERY.difficulty)
+    params.set('difficulty', query.difficulty);
   if (query.sort !== DEFAULT_QUERY.sort) params.set('sort', query.sort);
   if (query.page !== DEFAULT_QUERY.page) params.set('page', String(query.page));
   const str = params.toString();
   return str === '' ? '' : `?${str}`;
 }
 
-export function buildWhere(query: CatalogQuery): Record<string, unknown> | null {
+export function buildWhere(
+  query: CatalogQuery,
+): Record<string, unknown> | null {
   const where: Record<string, unknown> = {};
   if (query.category !== 'all') {
     where.category = { eq: query.category };
