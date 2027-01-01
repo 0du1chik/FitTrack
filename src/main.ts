@@ -8,6 +8,7 @@ import { requireElement } from './dom.js';
 import { isAbortError } from './errors.js';
 import type { ExerciseService } from './exercise-service.js';
 import { fillFilterForm, readQueryFromForm } from './filter-form.js';
+import { formatFavoritesCounter } from './format.js';
 import { createLatestRequest, withTimeout } from './latest-request.js';
 import { describeError, toListState } from './load-state.js';
 import { updateWithTransition } from './motion.js';
@@ -24,7 +25,14 @@ import { initThemeSwitcher } from './theme.js';
 import { type CatalogQuery, DEFAULT_QUERY } from './types/catalog-query.js';
 
 initThemeSwitcher();
-
+function getSafeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+const safeStorage = getSafeLocalStorage();
 const form = requireElement('#filters form', HTMLFormElement);
 const list = requireElement('.exercise-list', HTMLUListElement);
 const status = requireElement('#catalog-status', HTMLElement);
@@ -61,7 +69,8 @@ const view: CatalogView = {
 const service = createService(readDataSource(new URL(window.location.href)));
 const nextSignal = createLatestRequest();
 let currentQuery = DEFAULT_QUERY;
-let favorites = loadFavorites(window.localStorage);
+let favorites =
+  safeStorage !== null ? loadFavorites(safeStorage) : new Set<string>();
 
 function showStorageNotice(message: string): void {
   if (noticeEl === null) {
@@ -75,7 +84,7 @@ function updateFavoritesCounter(count: number): void {
   if (counterElement === null) {
     return;
   }
-  counterElement.textContent = `У вибраному ${count} вправ`;
+  counterElement.textContent = formatFavoritesCounter(count);
 }
 
 function syncFavoriteButtons(): void {
@@ -236,7 +245,8 @@ list.addEventListener('click', (event: MouseEvent) => {
 
   if (target !== null && id !== undefined) {
     favorites = toggleFavorite(favorites, id);
-    const saved = saveFavorites(window.localStorage, favorites);
+    const saved =
+      safeStorage !== null ? saveFavorites(safeStorage, favorites) : false;
     if (!saved) {
       showStorageNotice('Не вдалося зберегти вибране в браузері.');
     }
@@ -248,7 +258,10 @@ window.addEventListener('storage', (event: StorageEvent) => {
   if (event.key !== FAVORITES_KEY) {
     return;
   }
-  favorites = loadFavorites(window.localStorage);
+  if (safeStorage === null) {
+    return;
+  }
+  favorites = loadFavorites(safeStorage);
   syncFavoriteButtons();
   updateFavoritesCounter(favorites.size);
 });
