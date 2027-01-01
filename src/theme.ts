@@ -1,3 +1,5 @@
+import { readFavorites } from './favorites.js';
+import { formatFavoritesCounter } from './format.js';
 import {
   THEME_KEY,
   type ThemePreference,
@@ -5,8 +7,14 @@ import {
   parseTheme,
   saveTheme,
 } from './storage.js';
-import { readFavorites } from './favorites.js';
-import { formatFavoritesCounter } from './format.js';
+
+function getSafeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function applyTheme(theme: ThemePreference): void {
   if (theme === 'light' || theme === 'dark') {
@@ -17,13 +25,15 @@ export function applyTheme(theme: ThemePreference): void {
 }
 
 export function initThemeSwitcher(
-  storage: Storage = window.localStorage,
+  storage: Storage | null = getSafeStorage(),
 ): void {
   const counterEl = document.querySelector<HTMLElement>('.favorites-counter');
   if (counterEl !== null) {
     counterEl.textContent = formatFavoritesCounter(readFavorites().size);
   }
-  const current = loadTheme(storage);
+
+  const current: ThemePreference =
+    storage !== null ? loadTheme(storage) : 'system';
   applyTheme(current);
 
   const fieldset = document.querySelector<HTMLFieldSetElement>(
@@ -50,11 +60,13 @@ export function initThemeSwitcher(
     }
     const nextTheme = parseTheme(event.target.value);
     applyTheme(nextTheme);
-    saveTheme(storage, nextTheme);
+    if (storage !== null) {
+      saveTheme(storage, nextTheme);
+    }
   });
 
   window.addEventListener('storage', (event: StorageEvent) => {
-    if (event.key !== THEME_KEY) {
+    if (event.key !== THEME_KEY || storage === null) {
       return;
     }
     const nextTheme = loadTheme(storage);
@@ -62,3 +74,5 @@ export function initThemeSwitcher(
     syncInputs(nextTheme);
   });
 }
+const broken: number = 'oops';
+
