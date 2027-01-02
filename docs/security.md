@@ -50,7 +50,7 @@
 
 За результатами перевірки опублікованого сайту `https://0du1chik.github.io/FitTrack/` у режимі Інкогніто отримано **100/100** у категорії **Best Practices** (Performance — **99**, Accessibility — **100**).
 
-Аудит `Ensure CSP is effective against XSS attacks` (статус *Unscored*) повернув два зауваження рівня *Medium*:
+Аудит `Ensure CSP is effective against XSS attacks` (статус _Unscored_) повернув два зауваження рівня _Medium_:
 
 1. **`script-src` — рекомендація додати `'unsafe-inline'` для сумісності зі старими браузерами.** Сучасні браузери ігнорують `'unsafe-inline'`, коли присутній хеш `'sha256-...'` або `nonce`, однак у проєкті `'unsafe-inline'` свідомо не використовується, щоб політика залишалася суворою.
 2. **CSP задано в тегу `<meta>` замість HTTP-заголовка.** Це пов'язано з обмеженням статичного хостингу GitHub Pages, який не дозволяє задавати власні HTTP-заголовки. Під час перенесення сайту на власний сервер або CDN цю ж політику варто передавати через HTTP-заголовок `Content-Security-Policy` (разом із директивами на кшталт `frame-ancestors`).
