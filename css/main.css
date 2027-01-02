@@ -1576,6 +1576,12 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
   /* --- 3.9. Спосіб введення --- */
   @media (pointer: coarse) {
     .chip,
