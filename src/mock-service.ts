@@ -47,6 +47,22 @@ function sortExercises(items: readonly Exercise[], sort: SortKey): Exercise[] {
       return copy.sort((a, b) => ukCollator.compare(a.title, b.title));
     case 'title-desc':
       return copy.sort((a, b) => ukCollator.compare(b.title, a.title));
+    case 'reps-asc':
+      return copy.sort(
+        (a, b) =>
+          a.baseReps - b.baseReps || ukCollator.compare(a.title, b.title),
+      );
+    case 'reps-desc':
+      return copy.sort(
+        (a, b) =>
+          b.baseReps - a.baseReps || ukCollator.compare(a.title, b.title),
+      );
+    case 'date-desc':
+      return copy.sort(
+        (a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt) ||
+          ukCollator.compare(a.title, b.title),
+      );
     case 'difficulty-asc':
       return copy.sort(
         (a, b) =>

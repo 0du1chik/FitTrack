@@ -13,6 +13,9 @@ import {
 const SORT_PARAMS = {
   'title-asc': 'title',
   'title-desc': '-title',
+  'reps-asc': 'baseReps',
+  'reps-desc': '-baseReps',
+  'date-desc': '-updatedAt',
   'difficulty-asc': 'difficulty',
   'difficulty-desc': '-difficulty',
 } satisfies Record<SortKey, string>;
@@ -57,7 +60,7 @@ export function readCatalogQuery(params: URLSearchParams): CatalogQuery {
 export function writeCatalogQuery(query: CatalogQuery): string {
   const params = new URLSearchParams();
   const trimmed = query.query.trim();
-  if (trimmed !== '') params.set('q', trimmed);
+  if (trimmed !== '') params.set('query', trimmed);
   if (query.category !== DEFAULT_QUERY.category)
     params.set('category', query.category);
   if (query.difficulty !== DEFAULT_QUERY.difficulty)
