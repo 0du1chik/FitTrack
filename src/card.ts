@@ -8,6 +8,7 @@ import {
   IMAGE_WIDTHS,
 } from './images.js';
 import { setTransitionName } from './motion.js';
+import { toSafeUrl } from './safe-url.js';
 import type { DifficultyLevel, Exercise } from './types/exercise.js';
 
 const DIFFICULTY_CLASSES = {
@@ -41,14 +42,18 @@ export function createCard(
   titleHeading.id = titleId;
   card.setAttribute('aria-labelledby', titleId);
 
-  const detailsHref = buildDetailsUrl(item.id);
+  const detailsHref = toSafeUrl(buildDetailsUrl(item.id), window.location.href);
   const titleLink = requireElement(
     '.exercise-card__title-link',
     HTMLAnchorElement,
     card,
   );
   titleLink.replaceChildren(...createHighlightedText(item.title, query));
-  titleLink.href = detailsHref;
+  if (detailsHref !== null) {
+    titleLink.href = detailsHref;
+  } else {
+    titleLink.removeAttribute('href');
+  }
 
   const categoryBadge = requireElement(
     '[data-field="category"]',
@@ -142,11 +147,15 @@ export function createCard(
     HTMLAnchorElement,
     card,
   );
-  detailsLink.href = detailsHref;
-  detailsLink.setAttribute(
-    'aria-label',
-    `Читати детальний опис вправи ${item.title}`,
-  );
+  if (detailsHref !== null) {
+    detailsLink.href = detailsHref;
+    detailsLink.setAttribute(
+      'aria-label',
+      `Читати детальний опис вправи ${item.title}`,
+    );
+  } else {
+    detailsLink.removeAttribute('href');
+  }
 
   return listItem;
 }

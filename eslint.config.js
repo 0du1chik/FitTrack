@@ -24,10 +24,35 @@ export default defineConfig(
       ],
       eqeqeq: 'error',
       'no-console': ['warn', { allow: ['error', 'warn'] }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]',
+          message: 'Використовуйте textContent або створення елементів.',
+        },
+        {
+          selector:
+            'CallExpression[callee.property.name=/^(insertAdjacentHTML|write|writeln)$/]',
+          message: 'Вставлення HTML з рядка заборонено.',
+        },
+      ],
     },
   },
   {
-    files: ['vite.config.ts', 'html-partials.ts', 'tests/node/**/*.ts'],
+    files: ['tests/**/*.ts'],
+    rules: {
+      // Дозволяємо innerHTML у тестах для підготовки сталої DOM-розмітки (фікстур)
+      'no-restricted-syntax': 'off',
+    },
+  },
+  {
+    files: [
+      'vite.config.ts',
+      'html-partials.ts',
+      'csp-plugin.ts',
+      'tests/node/**/*.ts',
+    ],
     languageOptions: {
       globals: globals.node,
       parserOptions: {

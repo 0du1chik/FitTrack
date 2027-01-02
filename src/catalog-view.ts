@@ -17,6 +17,12 @@ export interface CatalogView {
 }
 
 const SKELETON_COUNT = 6;
+const SKELETON_CLASSES = [
+  'skeleton-line skeleton-title',
+  'skeleton-media',
+  'skeleton-line',
+  'skeleton-line skeleton-short',
+] as const;
 
 function renderSkeletons(list: HTMLUListElement): void {
   const items: HTMLLIElement[] = [];
@@ -24,11 +30,12 @@ function renderSkeletons(list: HTMLUListElement): void {
     const li = document.createElement('li');
     li.className = 'exercise-card skeleton-card';
     li.setAttribute('aria-hidden', 'true');
-    li.innerHTML =
-      '<div class="skeleton-line skeleton-title"></div>' +
-      '<div class="skeleton-media"></div>' +
-      '<div class="skeleton-line"></div>' +
-      '<div class="skeleton-line skeleton-short"></div>';
+    const blocks = SKELETON_CLASSES.map((className) => {
+      const div = document.createElement('div');
+      div.className = className;
+      return div;
+    });
+    li.append(...blocks);
     items.push(li);
   }
   list.replaceChildren(...items);
